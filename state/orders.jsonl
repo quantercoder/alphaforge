@@ -62,3 +62,4 @@
 {"date": "2026-11-23", "symbol": "CVX", "qty": -41.0, "price": 206.1699981689453, "fee": 0.0, "client_id": "af-equ-2026-11-23-ix-CVX-0", "status": "accepted", "id": "1f704892-6c35-4c58-a821-9ced98f630d0", "sleeve": "equity"}
 {"date": "2026-11-23", "symbol": "AMD", "qty": -15.0, "price": 453.4599914550781, "fee": 0.0, "client_id": "af-equ-2026-11-23-ix-AMD-0", "status": "accepted", "id": "155100a0-02f3-472c-a7af-d5aaec5aef9c", "sleeve": "equity"}
 {"date": "2026-11-23", "symbol": "SPY", "qty": 40.0, "price": 722.2899780273438, "fee": 0.0, "client_id": "af-equ-2026-11-23-ix-SPY-0", "status": "accepted", "id": "5bf5d224-862a-4352-ba70-cde788e2f29d", "sleeve": "equity"}
+{"date": "2026-11-30", "symbol": "SPY", "qty": 39.0, "price": 732.9199829101562, "fee": 0.0, "client_id": "af-equ-2026-11-30-ix-SPY-0", "status": "pending_new", "id": "832f6d0a-5153-435e-861c-8de8650022e0", "sleeve": "equity"}
