@@ -46,7 +46,7 @@ jobs:
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ALPHAFORGE_CONFIRM_LIVE: ${{ vars.ALPHAFORGE_CONFIRM_LIVE }}
+          ALPHAFORGE_CONFIRM_LIVE: ${{ secrets.ALPHAFORGE_CONFIRM_LIVE }}   # a secret, so a Control-page token (no Secrets permission) cannot set it
           ALPHAFORGE_KILL: ${{ vars.ALPHAFORGE_KILL }}
           ALPHAFORGE_AI_APPROVE: ${{ inputs.approve }}
           ALPHAFORGE_AI_REJECT: ${{ inputs.reject }}

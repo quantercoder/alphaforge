@@ -114,7 +114,7 @@ Each sleeve manages every position in its asset class. A stock bought by hand is
 Two separate switches have to agree before an order reaches the live endpoint:
 
 1. `"live_money": true` in `live.json` (a committed, reviewable change), and
-2. `ALPHAFORGE_CONFIRM_LIVE=yes` in the job's environment.
+2. `ALPHAFORGE_CONFIRM_LIVE=yes` in the job's environment, from a repository **secret** of that name (not a variable: the Control page's token can write variables but not secrets).
 
 If only one is set, the job stops with an error and sends nothing.
 
