@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import numpy as np
@@ -30,7 +31,7 @@ def env(tmp_path, monkeypatch):
     idx = pd.date_range("2026-08-01", periods=120)
     close = pd.DataFrame({s: p * np.exp(np.cumsum(rng.normal(0, 0.02, 120))) for s, p in px.items()}, index=idx)
     monkeypatch.setattr(ai_agent, "latest_prices", lambda b, u: {s: px[s] for s in u if s in px})
-    monkeypatch.setattr(ai_agent, "crypto_bars", lambda b, u, days=120: (close, close * 0 + 1e6))
+    monkeypatch.setattr(ai_agent, "daily_bars", lambda b, u, days=200: (close, close * 0 + 1e6))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     for k in ("ALPHAFORGE_AI_APPROVE", "ALPHAFORGE_AI_REJECT", "ALPHAFORGE_KILL"):
         monkeypatch.delenv(k, raising=False)
@@ -161,3 +162,30 @@ def test_manual_orders_stay_out_of_the_strategies(tmp_path):
     nv = navs(b, load_config(None), {}, pd.Series({"SPY": 500.0}))
     assert nv["positions"]["SPY"]["qty"] == 10 and nv["manual"] == 1_000
     assert nv["equity"] == pytest.approx(99_000)   # the sleeve excludes the manual shares
+
+
+def test_stock_desk_is_a_separate_pot(env, monkeypatch):
+    lc, broker, px, state = env
+    spx = {"NVDA": 180.0, "MSFT": 500.0}
+    idx = pd.date_range("2026-06-01", periods=150, freq="B")
+    path = np.cumprod(np.where(np.arange(150) % 2 == 0, 1.015, 0.99))  # zig-zag uptrend, RSI about 60
+    close = pd.DataFrame({s: p * path / path[-1] for s, p in spx.items()}, index=idx)
+    monkeypatch.setattr(ai_agent, "latest_prices", lambda b, u: {s: {**px, **spx}[s] for s in u if s in {**px, **spx}})
+    monkeypatch.setattr(ai_agent, "daily_bars", lambda b, u, days=200: (close, close * 0 + 1e6))
+    lc = {**lc, "ai_stocks": {"enabled": True, "since": "2026-01-01T00:00:00+00:00", "universe": list(spx)}}
+    open_ = datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc)   # a Wednesday, market open
+    monkeypatch.setattr(ai_agent, "_now", lambda: open_)
+    desk = ai_agent.Desk(lc, broker, state, kind="ai_stocks")
+    desk.run(analyze=True)
+    L = ai_agent.ledger(broker, lc, "ai_stocks")
+    assert L["qty"] and all(float(q).is_integer() for q in L["qty"].values())        # whole shares
+    assert all(f["client_id"].startswith("ais-") for f in broker.fills("2026-01-01"))
+    assert ai_agent.ledger(broker, lc)["qty"] == {}                                    # not the crypto pot's
+    nv = navs(broker, lc, {}, pd.Series({**px, **spx}))
+    assert not nv["positions"]                                                         # the stock sleeve doesn't see them
+    assert nv["ai"] == pytest.approx(10_000 + 10_000)                                  # both pots, at cost
+    n = len(broker.fills("2026-01-01"))
+    monkeypatch.setattr(ai_agent, "_now", lambda: datetime(2026, 12, 5, 16, 0, tzinfo=timezone.utc))  # Saturday
+    desk = ai_agent.Desk(lc, broker, state, kind="ai_stocks")
+    desk.run(analyze=True)
+    assert len(broker.fills("2026-01-01")) == n and "market closed" in desk.book["note"]

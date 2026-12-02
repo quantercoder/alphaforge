@@ -280,7 +280,7 @@ AI = '''<!doctype html>
     <a href="ai.html" aria-current="page">AI Desk</a>
     <a href="control.html">Control</a>
   </nav>
-  <div class="labhead"><b>AI Desk</b> <span class="mut">analyst thesis → risk engine → Alpaca paper</span></div>
+  <div class="labhead"><b>AI Desk</b> <span class="tabs" id="desks"><a class="btn" href="ai.html" id="d-ai">Crypto</a> <a class="btn" href="ai.html?desk=stocks" id="d-ai_stocks">Stocks</a></span> <span class="mut">analyst thesis → risk engine → Alpaca paper</span></div>
   <div class="clock">
     <span><span class="tag d">PAPER</span> no real money</span>
     <span>Updated <b id="built">loading</b></span>
@@ -292,9 +292,9 @@ AI = '''<!doctype html>
   <section class="p" id="aiacc"><h2><span>Your Alpaca paper account <span class="tag d">DATA</span></span><small id="accsub"></small></h2><div class="body" id="accb"></div></section>
   <section class="p" id="aipen"><h2><span>Waiting for your approval</span><small>high-risk buys</small></h2><div class="body" id="penb"></div></section>
   <section class="p" id="aipos"><h2><span>Open positions <span class="tag d">DATA</span></span><small>stops and targets checked hourly</small></h2><div class="body" id="posb"></div></section>
-  <section class="p" id="ainav"><h2><span>AI pot vs BTC buy &amp; hold <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>
+  <section class="p" id="ainav"><h2><span id="navtitle">AI pot vs benchmark <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>
   <section class="p" id="aiths"><h2><span>Analyst's latest theses <span class="tag m">MODEL</span></span><small id="thsub"></small></h2><div class="body" id="thb"></div></section>
-  <section class="p" id="airul"><h2><span>Your controls</span><small>live.json → "ai"</small></h2><div class="body" id="rulb"></div></section>
+  <section class="p" id="airul"><h2><span>Your controls</span><small id="rulsub"></small></h2><div class="body" id="rulb"></div></section>
   <section class="p" id="ailog"><h2><span>Decision log</span><small>every buy, sell, approval and rejection</small></h2><div class="body" id="logb"></div></section>
 </main>
 <p class="foot">Paper trading only. The analyst's theses are not a demonstrated edge (see pre-registered test 10), and nothing here is investment advice.
@@ -372,8 +372,8 @@ if os.path.exists(os.path.join(SITE, "control.js")):
     sys.path.insert(0, os.path.dirname(SITE))
     from alphaforge.controls import schema
     from alphaforge.live import load_config
-    from alphaforge.ai_agent import AI_DEFAULTS
-    base = {**load_config(None), "ai": AI_DEFAULTS}
+    from alphaforge.ai_agent import AI_DEFAULTS, AI_STOCK_DEFAULTS
+    base = {**load_config(None), "ai": AI_DEFAULTS, "ai_stocks": AI_STOCK_DEFAULTS}
     rows = []
     for f in schema():
         v = base

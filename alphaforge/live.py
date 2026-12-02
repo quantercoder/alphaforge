@@ -210,10 +210,12 @@ def navs(broker, lc, meta, px_all, start=False):
     pos = full = broker.positions()
     account = total = broker.equity(px_all)
     mark = lambda qty: sum(q * (full.get(s, {}).get("last") or float(px_all.get(s, 0.0))) for s, q in qty.items())
-    ai = ai_agent.ledger(broker, lc)  # the AI pot's coins aren't this job's: carve them out
-    if ai:
-        pos = ai_agent.carve_out(pos, ai["qty"])
-        ai_nav = ai["cash"] + mark(ai["qty"])
+    ai_nav = None
+    for kind in ai_agent.DESKS:  # the AI pots' holdings aren't this job's: carve them out
+        L = ai_agent.ledger(broker, lc, kind)
+        if L:
+            pos = ai_agent.carve_out(pos, L["qty"])
+            ai_nav = (ai_nav or 0.0) + L["cash"] + mark(L["qty"])
     man, _ = manual.holdings(broker)  # nor are positions bought by hand on the Control page
     if man:
         pos = ai_agent.carve_out(pos, man)
@@ -221,9 +223,9 @@ def navs(broker, lc, meta, px_all, start=False):
     c_pos = {s: p for s, p in pos.items() if p["cls"] == "crypto"}
     c_mv = sum(_mark(p, s, px_all) for s, p in c_pos.items())
     out = {"account": total, "positions": pos, "crypto_mv": c_mv, "manual": mark(man) if man else 0.0}
-    if ai:
+    if ai_nav is not None:
         out["ai"] = ai_nav
-        account -= ai_nav  # the stock sleeve is what's left after both crypto pots
+        account -= ai_nav  # the stock sleeve is what's left after the AI pots
     cc = lc["crypto"]
     if cc["enabled"]:
         m = meta.setdefault("crypto", {})

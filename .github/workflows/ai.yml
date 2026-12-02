@@ -57,9 +57,9 @@ jobs:
         run: |
           git config user.name "alphaforge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/ai || true
-          git add site/ai.json || true
-          git add state/KILL_AI 2>/dev/null || true
+          git add state/ai state/ai_stocks 2>/dev/null || true
+          git add site/ai.json site/ai_stocks.json 2>/dev/null || true
+          git add state/KILL_AI state/KILL_AI_STOCKS 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "ai: $(date -u +%FT%H:%M)"
             git pull --rebase -q && git push

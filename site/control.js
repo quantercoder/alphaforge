@@ -9,7 +9,7 @@ const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/`;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const note = (t) => `<p class="note">${t}</p>`;
-const SECTIONS = { stocks: "Stocks", crypto: "Crypto trend", ai: "AI desk" };
+const SECTIONS = { stocks: "Stocks", crypto: "Crypto trend", ai: "AI desk (crypto)", ai_stocks: "AI stock picks" };
 
 let token = sessionStorage.getItem("af_token") || localStorage.getItem("af_token") || "";
 let SCHEMA = [], CFG = null, SHA = null, section = "stocks", login = null;
@@ -142,10 +142,10 @@ const fmtv = (f, v) => v == null ? "default" : f.kind === "pct" ? `${+(v * 100).
 // ---------------------------------------------------------------- approvals and runs
 
 async function renderApprovals() {
-  const [ai, meta] = await Promise.all([raw("site/ai.json").catch(() => null), raw("state/meta.json").catch(() => null)]);
+  const [ai, ais, meta] = await Promise.all([raw("site/ai.json").catch(() => null), raw("site/ai_stocks.json").catch(() => null), raw("state/meta.json").catch(() => null)]);
   const rows = [];
-  for (const p of (ai && ai.pending) || [])
-    rows.push(`<tr><td class="s">AI desk</td><td class="s">${esc(p.symbol)}</td><td class="l wrap">buy $${Math.round(p.notional).toLocaleString()} · ${esc(p.flags.join("; "))}<br><small class="mut">${esc(p.thesis)}</small></td>
+  for (const [d, n] of [[ai, "AI desk"], [ais, "AI stocks"]]) for (const p of (d && d.pending) || [])
+    rows.push(`<tr><td class="s">${n}</td><td class="s">${esc(p.symbol)}</td><td class="l wrap">buy $${Math.round(p.notional).toLocaleString()} · ${esc(p.flags.join("; "))}<br><small class="mut">${esc(p.thesis)}</small></td>
       <td><button class="btn on" data-ai="${esc(p.id)}" data-a="approve">Approve</button> <button class="btn" data-ai="${esc(p.id)}" data-a="reject">Reject</button></td></tr>`);
   for (const k of ["equity", "crypto"]) {
     const w = meta && meta[k] && meta[k].awaiting;
@@ -168,7 +168,7 @@ function renderRuns() {
     ["terminal.yml", { force: "crypto", trade: "true" }, "Rebalance crypto trend now", "New signal and trades now instead of waiting for the weekly rebalance. If every coin is in a downtrend, the target is cash."],
     ["terminal.yml", { trade: "true" }, "Run stocks + crypto trend now", "Trades only if a rebalance is due (the band and the weekly schedule apply)."],
     ["terminal.yml", {}, "Refresh the terminal", "Quotes and pages only, no trading."],
-    ["ai.yml", { analyze: "true" }, "Run the AI desk analysis now", "New theses; trades what the risk engine allows."],
+    ["ai.yml", { analyze: "true" }, "Run the AI analysis now (crypto + stocks)", "New theses; trades what the risk engine allows. The stock desk only analyses in US market hours."],
     ["ai.yml", {}, "Check AI stops now", "Stop-loss, take-profit and approvals only."],
   ];
   $("runb").innerHTML = `<table class="ctl"><tbody>${runs.map(([w, i, n, h], k) =>
@@ -213,7 +213,7 @@ async function renderKill() {
     cur = await gh(`/repos/${OWNER}/${REPO}/actions/variables/ALPHAFORGE_KILL`).then((v) => v.value).catch(() => null);
     files = (await gh(`/repos/${OWNER}/${REPO}/contents/state?ref=main`).catch(() => [])).filter((f) => /^KILL/.test(f.name));
   }
-  const opts = [["1", "Stop everything"], ["equity", "Stop stocks"], ["crypto", "Stop crypto trend"], ["ai", "Stop AI desk"]];
+  const opts = [["1", "Stop everything"], ["equity", "Stop stocks"], ["crypto", "Stop crypto trend"], ["ai", "Stop AI desk"], ["ai_stocks", "Stop AI stocks"]];
   $("killb").innerHTML = `<p class="view">Kill switch: <b class="${cur ? "dn" : "up"}">${login ? (cur ? `ON (${esc(cur)})` : "off") : "connect to see"}</b></p>
     <div class="form">${opts.map(([v, n]) => `<button class="btn kill" data-v="${v}" ${login ? "" : "disabled"}>${n}</button>`).join("")}
     <button class="btn on" data-v="" ${login && cur ? "" : "disabled"}>Resume (switch off)</button></div>

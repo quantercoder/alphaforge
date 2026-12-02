@@ -50,6 +50,10 @@ CONTROLS = [
     ("ai", "ai.pending_hours", "Approval expires after (hours)", "int", 1, 168, 1, "Unapproved buys are dropped."),
     ("ai", "ai.analyze_hour_utc", "Daily analysis hour (UTC)", "int", 0, 23, 1, "First hourly run at or after this hour."),
 ]
+# ---- AI stock picks: the same rows under "ai_stocks"
+CONTROLS += [("ai_stocks", "ai_stocks" + p[2:], lab.replace("AI desk", "AI stock picks").replace("coin", "stock"),
+              k, lo, hi, st, h.replace("coin", "stock"))
+             for sec, p, lab, k, lo, hi, st, h in CONTROLS if sec == "ai"]
 
 
 def _get(cfg, path):

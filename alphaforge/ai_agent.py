@@ -1,4 +1,7 @@
-"""AI crypto desk: an analyst writes the thesis, a fixed risk engine decides, Alpaca paper executes.
+"""AI desks: an analyst writes the thesis, a fixed risk engine decides, Alpaca paper executes.
+
+Two desks share the analyst and the risk engine, each with its own pot, ledger and state (DESKS):
+"ai" trades crypto (live.json "ai"), "ai_stocks" picks US stocks beside the SPY sleeve (live.json "ai_stocks").
 
     python -m alphaforge.ai_agent              # hourly: stops, take-profits, approvals; analysis once a day
     python -m alphaforge.ai_agent --analyze    # force an analysis now
@@ -17,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import traceback
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
@@ -54,6 +58,21 @@ AI_DEFAULTS = {
     "analyze_hour_utc": 14,        # one analysis a day, on the first run at or after this hour
 }
 
+AI_STOCK_DEFAULTS = {
+    **AI_DEFAULTS,
+    "universe": ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "JPM", "LLY",
+                 "V", "MA", "COST", "NFLX", "AMD", "ORCL", "WMT", "XOM", "UNH", "HD"],
+    "fee": 0.0,
+    "approve_vol": 0.60,           # stocks swing less than coins: ask above 60% a year
+    "analyze_hour_utc": 15,        # after the US open
+}
+
+# same analyst and risk engine, separate pots: state/<kind>/, state/KILL_<KIND>, site/<kind>.json
+DESKS = {
+    "ai": {"prefix": "ai-", "label": "AI desk", "bench": "BTC/USD", "defaults": AI_DEFAULTS},
+    "ai_stocks": {"prefix": "ais-", "label": "AI stocks", "bench": "SPY", "defaults": AI_STOCK_DEFAULTS},
+}
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -79,7 +98,7 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM = """You are the analyst on a small paper-trading crypto desk. Each day you get price and volatility \
+SYSTEM = """You are the analyst on a small paper-trading desk (crypto coins or US stocks; "coin" below means either). Each day you get price and volatility \
 data for a fixed list of coins and the desk's current book. For every coin, write a short trade thesis and \
 pick one action:
 - buy: open a new long position (only for coins not held)
@@ -98,8 +117,13 @@ with extreme volatility, a broken trend or thin evidence. Invalidation is the co
 that would prove the thesis wrong. Keep thesis and reasoning to two or three sentences each."""
 
 
-def load(lc):
-    return {**AI_DEFAULTS, **(lc.get("ai") or {})}
+def load(lc, kind="ai"):
+    return {**DESKS[kind]["defaults"], **(lc.get(kind) or {})}
+
+
+def market_hours(now):
+    # ponytail: 14:30-20:00 UTC on weekdays is inside US hours in winter and summer; holidays aren't skipped
+    return now.weekday() < 5 and (14, 30) <= (now.hour, now.minute) < (20, 0)
 
 
 def _now():
@@ -130,12 +154,12 @@ def ledger_from_fills(fills, budget, fee, prefix="ai-"):
     return {s: q for s, q in qty.items() if q > 1e-9}, cash
 
 
-def ledger(broker, lc):
-    """{"qty": {...}, "cash": x} for the AI pot, or None when it is off or not started."""
-    ac = load(lc)
+def ledger(broker, lc, kind="ai"):
+    """{"qty": {...}, "cash": x} for one AI pot, or None when it is off or not started."""
+    ac = load(lc, kind)
     if not ac["enabled"] or not ac["since"]:
         return None
-    qty, cash = ledger_from_fills(broker.fills(ac["since"]), ac["budget"], ac["fee"])
+    qty, cash = ledger_from_fills(broker.fills(ac["since"]), ac["budget"], ac["fee"], DESKS[kind]["prefix"])
     return {"qty": qty, "cash": cash}
 
 
@@ -157,14 +181,17 @@ def carve_out(pos, ai_qty):
 
 # ---------------------------------------------------------------- data
 
-def crypto_bars(broker, symbols, days=120):
-    """Daily closes and volumes from Alpaca's crypto feed: (close DataFrame, volume DataFrame)."""
+def daily_bars(broker, symbols, days=200):
+    """Daily closes and volumes from Alpaca (crypto feed for "X/USD" pairs, IEX for stocks; one kind per call):
+    (close DataFrame, volume DataFrame)."""
+    crypto = "/" in symbols[0]
     start = (_now() - timedelta(days=days)).strftime("%Y-%m-%d")
     rows, token = {}, None
     while True:
         q = urllib.parse.urlencode({"symbols": ",".join(symbols), "timeframe": "1Day", "start": start, "limit": 10000,
+                                    **({} if crypto else {"feed": "iex", "adjustment": "all"}),
                                     **({"page_token": token} if token else {})})
-        r = broker._req("GET", f"{broker.DATA}/v1beta3/crypto/us/bars?{q}")
+        r = broker._req("GET", f"{broker.DATA}{'/v1beta3/crypto/us/bars' if crypto else '/v2/stocks/bars'}?{q}")
         for s, bars in (r.get("bars") or {}).items():
             for b in bars:
                 rows.setdefault(s, {})[b["t"][:10]] = (b["c"], b["v"])
@@ -178,8 +205,9 @@ def crypto_bars(broker, symbols, days=120):
 
 
 def latest_prices(broker, symbols):
-    q = urllib.parse.urlencode({"symbols": ",".join(symbols)})
-    r = broker._req("GET", f"{broker.DATA}/v1beta3/crypto/us/latest/trades?{q}")
+    crypto = "/" in symbols[0]
+    q = urllib.parse.urlencode({"symbols": ",".join(symbols), **({} if crypto else {"feed": "iex"})})
+    r = broker._req("GET", f"{broker.DATA}{'/v1beta3/crypto/us/latest/trades' if crypto else '/v2/stocks/trades/latest'}?{q}")
     return {s: float(t["p"]) for s, t in (r.get("trades") or {}).items()}
 
 
@@ -203,7 +231,7 @@ def features(close, volume, last):
             "price": p,
             "ret_1d": p / c.iloc[-2] - 1, "ret_7d": p / c.iloc[-8] - 1, "ret_30d": p / c.iloc[-31] - 1,
             "ret_90d": p / c.iloc[-91] - 1 if len(c) > 91 else None,
-            "vol_30d": float(r.iloc[-30:].std() * math.sqrt(365)),
+            "vol_30d": float(r.iloc[-30:].std() * math.sqrt(365 if "/" in s else 252)),
             "vs_ma20": p / c.iloc[-20:].mean() - 1, "vs_ma50": p / c.iloc[-50:].mean() - 1,
             "rsi14": float(_rsi(c).iloc[-1]),
             "from_90d_high": p / c.iloc[-90:].max() - 1, "from_90d_low": p / c.iloc[-90:].min() - 1,
@@ -294,7 +322,7 @@ def rule_analyst(feats, held):
                                    f"90-day high, {f['from_90d_low']:+.0%} from the low; 7-day volume "
                                    f"{(f['volume_7d_vs_30d'] or 0):.2f}x the 30-day average.",
                       "invalidation": f"a close below the 50-day average ({ma50:.4g})", "horizon_days": 30})
-    view = f"{ups} of {len(feats)} coins are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
+    view = f"{ups} of {len(feats)} are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
     return {"market_view": view, "coins": coins}
 
 
@@ -353,10 +381,11 @@ def exit_reason(ac, pos, px, now):
 # ---------------------------------------------------------------- one run
 
 class Desk:
-    def __init__(self, lc, broker, state_dir="state", site_dir="site"):
-        self.lc, self.broker, self.ac = lc, broker, load(lc)
-        self.dir = os.path.join(state_dir, "ai")
-        self.kill_file = os.path.join(state_dir, "KILL_AI")
+    def __init__(self, lc, broker, state_dir="state", site_dir="site", kind="ai"):
+        self.lc, self.broker, self.kind, self.ac = lc, broker, kind, load(lc, kind)
+        self.crypto = kind == "ai"
+        self.dir = os.path.join(state_dir, kind)
+        self.kill_file = os.path.join(state_dir, f"KILL_{kind.upper()}")
         self.site = site_dir
         os.makedirs(self.dir, exist_ok=True)
         p = os.path.join(self.dir, "book.json")
@@ -376,13 +405,13 @@ class Desk:
         self.log.append({"time": _iso(), "symbol": symbol, "action": action, "status": status, "reason": reason, **kw})
 
     def state(self, px):
-        L = ledger(self.broker, self.lc) or {"qty": {}, "cash": self.ac["budget"]}
+        L = ledger(self.broker, self.lc, self.kind) or {"qty": {}, "cash": self.ac["budget"]}
         exposure = sum(q * px.get(s, 0.0) for s, q in L["qty"].items())
         return L, exposure, L["cash"] + exposure
 
     def order(self, symbol, qty, price, tag):
         d = _iso()[:10]
-        cid = f"ai-{d}-{symbol.replace('/', '')}-{tag}"
+        cid = f"{DESKS[self.kind]['prefix']}{d}-{symbol.replace('/', '')}-{tag}"
         f = self.broker.submit(symbol, qty, price, client_id=cid)
         if f and f["status"] in ("error", "rejected"):
             self.alerts.append(f"ai: {symbol} {qty:+g} {f['status']}: {f.get('error', '')}")
@@ -403,7 +432,10 @@ class Desk:
         return ok
 
     def buy(self, s, notional, px, idea, approved_by=None):
-        q = math.trunc(notional / px * 1e6) / 1e6
+        q = math.trunc(notional / px * 1e6) / 1e6 if self.crypto else math.floor(notional / px)  # whole shares
+        if q <= 0:
+            self.decide(s, "buy", "rejected", f"${notional:,.0f} buys less than one share at {px:,.2f}", price=px)
+            return False
         f = self.order(s, q, px, "buy")
         ok = f is not None and f["status"] not in ("error", "rejected")
         if ok:
@@ -439,7 +471,8 @@ class Desk:
         if (self.book.get("day") or {}).get("date") != day:
             self.book["day"] = {"date": day, "nav_open": nav}
         dd = nav / hw - 1
-        killed = os.environ.get("ALPHAFORGE_KILL") in ("1", "ai")
+        killed = os.environ.get("ALPHAFORGE_KILL") in ("1", self.kind)
+        closed = not self.crypto and not market_hours(now)  # stocks: exits and analysis wait for the market
         if dd < -ac["max_drawdown_halt"] and not os.path.exists(self.kill_file):
             with open(self.kill_file, "w") as f:
                 f.write(f"{day}: AI pot drawdown {dd:.2%} breached {-ac['max_drawdown_halt']:.0%}. Delete this file to resume.\n")
@@ -449,7 +482,7 @@ class Desk:
         # exits first: halt -> everything; otherwise stop / target / max hold
         for s, pos in list(self.book["positions"].items()):
             q, p = L["qty"].get(s, 0.0), px.get(s)
-            if not q or p is None:
+            if not q or p is None or closed:
                 continue
             why = "halt: flatten the pot" if halted else exit_reason(ac, pos, p, now)
             if why:
@@ -491,7 +524,9 @@ class Desk:
         # Claude, once a day (or on demand)
         last = self.book.get("last_analysis")
         due = analyze or ((last or "")[:10] != day and now.hour >= ac["analyze_hour_utc"])
-        if due and not halted:
+        if due and closed:
+            self.book["note"] = "market closed: the stock analysis runs in US market hours"
+        elif due and not halted:
             if ac["analyst"] == "claude" and not os.environ.get("ANTHROPIC_API_KEY") and client is None:
                 self.book["note"] = "Claude analysis skipped: the ANTHROPIC_API_KEY secret is not set"
             else:
@@ -503,7 +538,7 @@ class Desk:
 
     def analyze(self, px, L, nav, exposure, blocked, client=None):
         ac = self.ac
-        close, volume = crypto_bars(self.broker, ac["universe"])
+        close, volume = daily_bars(self.broker, ac["universe"])
         feats = features(close, volume, px)
         self.book["vol"] = {s: f["vol_30d"] for s, f in feats.items()}
         view = {"pot_value": round(nav, 2), "cash": round(L["cash"], 2), "invested": round(exposure, 2),
@@ -532,7 +567,7 @@ class Desk:
         rows = []
         for idea in out["coins"]:
             s = idea["symbol"].upper()
-            s = s if "/" in s else f"{s}/USD"
+            s = s if "/" in s or not self.crypto else f"{s}/USD"
             verdict, notional, why = "info", 0.0, []
             if idea["action"] == "exit" and s in self.book["positions"]:
                 verdict = "executed" if self.sell_all(s, L["qty"].get(s, 0.0), px[s], "cx", "Claude: exit") else "failed"
@@ -580,8 +615,8 @@ def _tail(path, n):
         return [json.loads(x) for x in f.readlines()[-n:] if x.strip()]
 
 
-def site_data(desk, px=None, btc=None):
-    """site/ai.json: the book, open positions with stops and targets, theses, decisions and the NAV curve."""
+def site_data(desk, px=None, bench=None):
+    """site/<kind>.json: the book, open positions with stops and targets, theses, decisions and the NAV curve."""
     ac, b = desk.ac, desk.book
     px = px or {}
     pos = []
@@ -602,7 +637,7 @@ def site_data(desk, px=None, btc=None):
                                 "max_exposure", "max_positions", "min_confidence", "daily_loss_limit",
                                 "max_drawdown_halt", "cooldown_days", "approve_vol", "approve_exposure", "pending_hours")}
     return {
-        "asof": _iso(), "since": ac["since"], "model": ac["model"] if ac["analyst"] == "claude" else "rule analyst (free)", "rules": rules, "universe": ac["universe"],
+        "asof": _iso(), "kind": desk.kind, "label": DESKS[desk.kind]["label"], "since": ac["since"], "model": ac["model"] if ac["analyst"] == "claude" else "rule analyst (free)", "rules": rules, "universe": ac["universe"],
         "nav": b.get("nav"), "exposure": b.get("exposure"), "drawdown": b.get("drawdown"), "halted": b.get("halted"),
         "high_water": b.get("high_water"), "day": b.get("day"), "note": b.get("note"),
         "market_view": b.get("market_view"), "last_analysis": b.get("last_analysis"), "costs": b.get("costs"),
@@ -612,13 +647,13 @@ def site_data(desk, px=None, btc=None):
         "theses": [t for t in theses if t["time"] == latest], "decisions": decisions,
         "closed": {"n": len(closed), "wins": sum(d["pnl"] > 0 for d in closed),
                    "avg": float(np.mean([d["pnl"] for d in closed])) if closed else None},
-        "curve": curve.to_dict("records"), "btc": btc,
+        "curve": curve.to_dict("records"), "bench": bench, "bench_name": DESKS[desk.kind]["bench"],
     }
 
 
 def owner(cid):
     cid = cid or ""
-    return ("AI desk" if cid.startswith("ai-") else "Manual" if cid.startswith("man-") else
+    return ("AI desk" if cid.startswith("ai-") else "AI stocks" if cid.startswith("ais-") else "Manual" if cid.startswith("man-") else
             "Stocks" if cid.startswith("af-equ") else
             "Crypto trend" if cid.startswith("af-cry") else "by hand")
 
@@ -629,10 +664,11 @@ def alpaca_view(broker, lc):
     from . import manual
     acct = broker.account()
     ai = (ledger(broker, lc) or {"qty": {}})["qty"]
+    ais = (ledger(broker, lc, "ai_stocks") or {"qty": {}})["qty"]
     man, _ = manual.holdings(broker)
     pos = []
     for s, p in sorted(broker.positions().items(), key=lambda kv: -(kv[1].get("mv") or 0)):
-        parts = {"Manual": man.get(s, 0.0), "AI desk": ai.get(s, 0.0)}
+        parts = {"Manual": man.get(s, 0.0), "AI desk": ai.get(s, 0.0), "AI stocks": ais.get(s, 0.0)}
         rest = p["qty"] - sum(parts.values())
         parts = {k: v for k, v in parts.items() if v > 0}
         if rest > 0.01 * p["qty"]:
@@ -646,43 +682,59 @@ def alpaca_view(broker, lc):
     return {"asof": _iso(), **acct, "positions": pos, "orders": orders}
 
 
+def bench_curve(broker, ac, sym):
+    """Buy and hold of the benchmark from the pot's start, scaled to the budget."""
+    close, _ = daily_bars(broker, [sym], days=max(10, (_now() - datetime.fromisoformat(ac["since"])).days + 3))
+    c = close[sym]
+    c = c[c.index >= pd.Timestamp(ac["since"][:10])]
+    out = [{"date": str(d.date()), "nav": round(ac["budget"] * v / c.iloc[0], 2)} for d, v in c.items()]
+    last = latest_prices(broker, [sym]).get(sym)
+    if last and out:
+        out.append({"date": _iso()[:10], "nav": round(ac["budget"] * last / c.iloc[0], 2)})
+    return out
+
+
 def main():
-    ap = argparse.ArgumentParser(description="AlphaForge AI crypto desk")
+    ap = argparse.ArgumentParser(description="AlphaForge AI desks (crypto and stock picks)")
     ap.add_argument("--config", default="live.json")
     ap.add_argument("--state", default="state")
     ap.add_argument("--site", default="site")
     ap.add_argument("--alerts", default="alerts.txt")
-    ap.add_argument("--analyze", action="store_true", help="run Claude's analysis now")
+    ap.add_argument("--analyze", action="store_true", help="run the analysis now")
     a = ap.parse_args()
     from .live import load_config, make_broker
     lc = load_config(a.config)
-    if not load(lc)["enabled"]:
-        print("ai desk disabled in live.json")
-        return
-    broker = make_broker(lc, a.state)
-    desk = Desk(lc, broker, a.state, a.site)
-    log, alerts = desk.run(analyze=a.analyze)
-    for x in log:
-        print("  ", x)
-    px = latest_prices(broker, desk.ac["universe"])
-    btc = None
-    try:  # BTC buy-and-hold from the pot's start, the benchmark
-        close, _ = crypto_bars(broker, ["BTC/USD"], days=max(10, (_now() - datetime.fromisoformat(desk.ac["since"])).days + 3))
-        c = close["BTC/USD"]
-        c = c[c.index >= pd.Timestamp(desk.ac["since"][:10])]
-        btc = [{"date": str(d.date()), "nav": round(desk.ac["budget"] * v / c.iloc[0], 2)} for d, v in c.items()]
-        if "BTC/USD" in px and btc:
-            btc.append({"date": _iso()[:10], "nav": round(desk.ac["budget"] * px["BTC/USD"] / c.iloc[0], 2)})
-    except Exception as e:
-        print("btc benchmark unavailable:", e)
-    data = site_data(desk, px, btc)
-    try:
-        data["alpaca"] = alpaca_view(broker, lc)
-    except Exception as e:
-        print("alpaca account view unavailable:", e)
-    with open(os.path.join(a.site, "ai.json"), "w") as f:
-        json.dump(data, f, default=float, separators=(",", ":"))
-    print(json.dumps({k: desk.book.get(k) for k in ("nav", "exposure", "drawdown", "halted", "note")}, default=float))
+    broker, alerts, out = None, [], {}
+    for kind in DESKS:
+        if not load(lc, kind)["enabled"]:
+            print(f"{kind}: disabled in live.json")
+            continue
+        broker = broker or make_broker(lc, a.state)
+        try:  # one desk failing must not stop the other
+            desk = Desk(lc, broker, a.state, a.site, kind)
+            log, al = desk.run(analyze=a.analyze)
+            alerts += al
+            for x in log:
+                print("  ", kind, x)
+            try:
+                bench = bench_curve(broker, desk.ac, DESKS[kind]["bench"])
+            except Exception as e:
+                print(f"{kind}: benchmark unavailable:", e)
+                bench = None
+            out[kind] = site_data(desk, latest_prices(broker, desk.ac["universe"]), bench)
+            print(kind, json.dumps({k: desk.book.get(k) for k in ("nav", "exposure", "drawdown", "halted", "note")}, default=float))
+        except Exception as e:
+            traceback.print_exc()
+            alerts.append(f"{kind}: run failed: {type(e).__name__}: {str(e)[:200]}")
+    if broker:
+        try:
+            acct = alpaca_view(broker, lc)
+        except Exception as e:
+            print("alpaca account view unavailable:", e)
+            acct = None
+        for kind, data in out.items():
+            with open(os.path.join(a.site, f"{kind}.json"), "w") as f:
+                json.dump({**data, "alpaca": acct}, f, default=float, separators=(",", ":"))
     if alerts:
         with open(a.alerts, "a") as f:
             f.write("\n".join(alerts) + "\n")

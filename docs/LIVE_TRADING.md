@@ -135,6 +135,14 @@ If any point fails, stay on paper. That decision is yours; this repository will 
 
 **Outside money is a different bar.** Managing other people's money needs a demonstrated edge, not a good-looking backtest. The pre-registered test ([PREREGISTRATION.md](PREREGISTRATION.md), [RESEARCH.md §7](RESEARCH.md#7-pre-registered-edge-test)) found **no demonstrated edge** over holding the same 30 stocks in equal weight. It also can't be completed without survivorship-free data. Taking outside money also brings legal duties (in the US, typically registering as an investment adviser and, for a pooled fund, the fund's own rules). Get qualified legal advice before accepting any.
 
+## AI stock picks
+
+A fourth pot, built the same way as the AI crypto desk (same analyst, same risk engine, same controls): **$10,000** that picks from 20 large US stocks (NVDA, MSFT, AAPL, AMZN, GOOGL, META, AVGO, TSLA, JPM, LLY, V, MA, COST, NFLX, AMD, ORCL, WMT, XOM, UNH, HD) beside the SPY sleeve. Settings: `live.json` → `"ai_stocks"`, or the Control page tab **AI stock picks**. Page: **AI Desk → Stocks** (`ai.html?desk=stocks`). Client ids start `ais-`; `live.navs` carves the pot out of the stock sleeve, so the SPY strategy never sees or sells these shares (and its NAV is about $10,000 smaller).
+
+Differences from the crypto desk: IEX daily bars; whole shares only; volatility annualised over 252 days; a buy needs approval above 60% volatility; stops, targets and the daily analysis (after 15:00 UTC) run only between 14:30 and 20:00 UTC on weekdays, so a gap at the open can fill past the stop. US holidays aren't skipped (an order then waits for the next open). Benchmark: SPY buy and hold from the pot's start.
+
+This is not a tested edge: the Lab found no stock-picking rule that beat the index reliably after costs. It runs on paper so you can watch the picks against SPY.
+
 ## AI crypto desk
 
 A third pot on the same paper account, separate from the two sleeves: **$10,000** that an AI analyst trades in 12 coins under fixed risk rules. Code: [`alphaforge/ai_agent.py`](../alphaforge/ai_agent.py). Page: **AI Desk** (`site/ai.html`). Workflow: `.github/workflows/ai.yml`, hourly, every day.

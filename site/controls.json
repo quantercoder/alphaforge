@@ -383,5 +383,192 @@
   "step": 1,
   "help": "First hourly run at or after this hour.",
   "default": 14
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.enabled",
+  "label": "AI stock picks on",
+  "kind": "bool",
+  "min": null,
+  "max": null,
+  "step": null,
+  "help": "Off: no analysis, no trades, no stop checks.",
+  "default": false
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.analyst",
+  "label": "Analyst",
+  "kind": "choice:rules|claude",
+  "min": null,
+  "max": null,
+  "step": null,
+  "help": "rules: free trend rules. claude: Claude via the API (needs the ANTHROPIC_API_KEY secret, paid).",
+  "default": "rules"
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.stop_loss",
+  "label": "Stop-loss",
+  "kind": "pct",
+  "min": 0.01,
+  "max": 0.5,
+  "step": 0.005,
+  "help": "Sell when a stock is this far below its entry.",
+  "default": 0.08
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.take_profit",
+  "label": "Take-profit",
+  "kind": "pct",
+  "min": 0.01,
+  "max": 2.0,
+  "step": 0.005,
+  "help": "Sell when a stock is this far above its entry.",
+  "default": 0.16
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.max_hold_days",
+  "label": "Max hold (days)",
+  "kind": "int",
+  "min": 1,
+  "max": 365,
+  "step": 1,
+  "help": "Sell a position this old.",
+  "default": 30
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.risk_per_trade",
+  "label": "Risk per trade",
+  "kind": "pct",
+  "min": 0.001,
+  "max": 0.05,
+  "step": 0.001,
+  "help": "Share of the pot lost if the stop is hit (sets the size).",
+  "default": 0.01
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.max_position",
+  "label": "Max per stock",
+  "kind": "pct",
+  "min": 0.01,
+  "max": 1.0,
+  "step": 0.01,
+  "help": "Largest share of the pot in one stock.",
+  "default": 0.2
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.max_exposure",
+  "label": "Max invested",
+  "kind": "pct",
+  "min": 0.05,
+  "max": 1.0,
+  "step": 0.01,
+  "help": "The rest stays cash.",
+  "default": 0.6
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.max_positions",
+  "label": "Max positions",
+  "kind": "int",
+  "min": 1,
+  "max": 12,
+  "step": 1,
+  "help": "Coins held at once.",
+  "default": 4
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.min_confidence",
+  "label": "Min confidence",
+  "kind": "num",
+  "min": 0.5,
+  "max": 0.95,
+  "step": 0.01,
+  "help": "Weaker ideas are skipped.",
+  "default": 0.6
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.daily_loss_limit",
+  "label": "Daily loss limit",
+  "kind": "pct",
+  "min": 0.005,
+  "max": 0.5,
+  "step": 0.005,
+  "help": "Down this much today: no new buys until tomorrow.",
+  "default": 0.03
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.max_drawdown_halt",
+  "label": "Drawdown halt",
+  "kind": "pct",
+  "min": 0.05,
+  "max": 0.8,
+  "step": 0.01,
+  "help": "Sell everything and stop at this fall from the peak.",
+  "default": 0.25
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.cooldown_days",
+  "label": "Cooldown after a stop (days)",
+  "kind": "int",
+  "min": 0,
+  "max": 30,
+  "step": 1,
+  "help": "No re-entry in that stock for this long.",
+  "default": 3
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.approve_vol",
+  "label": "Ask me if a stock's volatility is above",
+  "kind": "pct",
+  "min": 0.2,
+  "max": 5.0,
+  "step": 0.05,
+  "help": "30-day volatility, a year.",
+  "default": 0.6
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.approve_exposure",
+  "label": "Ask me if invested would exceed",
+  "kind": "pct",
+  "min": 0.05,
+  "max": 1.0,
+  "step": 0.01,
+  "help": "Share of the pot in stocks after the buy.",
+  "default": 0.4
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.pending_hours",
+  "label": "Approval expires after (hours)",
+  "kind": "int",
+  "min": 1,
+  "max": 168,
+  "step": 1,
+  "help": "Unapproved buys are dropped.",
+  "default": 24
+ },
+ {
+  "section": "ai_stocks",
+  "path": "ai_stocks.analyze_hour_utc",
+  "label": "Daily analysis hour (UTC)",
+  "kind": "int",
+  "min": 0,
+  "max": 23,
+  "step": 1,
+  "help": "First hourly run at or after this hour.",
+  "default": 15
  }
 ]
