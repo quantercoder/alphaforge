@@ -7,6 +7,7 @@ dependencies = ["numpy>=1.26", "pandas>=2.2", "yfinance>=0.2.40", "scikit-learn>
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+claude = ["anthropic>=2.16"]   # only for the AI desk with "analyst": "claude"
 
 [tool.setuptools]
 packages = ["alphaforge"]

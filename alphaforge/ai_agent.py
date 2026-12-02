@@ -229,8 +229,9 @@ def _fmt_table(feats):
 
 def ask_claude(ac, feats, book_view, client=None):
     """Claude's theses as a dict (the SCHEMA), plus usage. Raises on API errors; returns None on a refusal."""
-    import anthropic
-    client = client or anthropic.Anthropic()
+    if client is None:
+        import anthropic  # only needed for the paid Claude analyst
+        client = anthropic.Anthropic()
     user = (f"Date (UTC): {_iso()}\n\nBook:\n{json.dumps(book_view, indent=1)}\n\n"
             f"Rules the risk engine will apply: stop-loss {ac['stop_loss']:.0%} below entry, take-profit "
             f"{ac['take_profit']:.0%} above, max hold {ac['max_hold_days']} days, minimum confidence "
