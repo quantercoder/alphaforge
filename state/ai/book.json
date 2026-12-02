@@ -1,0 +1,20 @@
+{
+ "positions": {},
+ "pending": [],
+ "cooldown": {},
+ "costs": {
+  "usd": 0.0,
+  "calls": 0
+ },
+ "high_water": 10000.0,
+ "day": {
+  "date": "2026-12-02",
+  "nav_open": 10000.0
+ },
+ "note": "Claude analysis skipped: the ANTHROPIC_API_KEY secret is not set",
+ "nav": 10000.0,
+ "exposure": 0,
+ "drawdown": 0.0,
+ "halted": false,
+ "last_run": "2026-12-02T19:35:55+00:00"
+}
