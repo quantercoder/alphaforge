@@ -251,7 +251,7 @@ def index_target(spy, ix):
     return w, float(vol.iloc[-1])
 
 
-def index_step(sc, prices, broker, m, nav, positions, px, prefix):
+def index_step(sc, prices, broker, m, nav, positions, px, prefix, forced=False):
     """Risk-targeted index sleeve, checked every day. The target only moves when it changes by more than `band`
     (as tested); the book is also brought back to target when it sits more than `repair` away, e.g. after a
     rejected order, or when it still holds anything other than the index."""
@@ -262,7 +262,7 @@ def index_step(sc, prices, broker, m, nav, positions, px, prefix):
     held = positions.get(sym, {}).get("qty", 0.0) * float(px[sym]) / nav if nav else 0.0
     others = [s for s in positions if s != sym]
     events = [f"index target {target:.2f}x (GARCH vol {vol:.1%}), holding {held:.2f}x"]
-    retarget = last is None or abs(target - last) > ix["band"]
+    retarget = forced or last is None or abs(target - last) > ix["band"]  # forced: Rebalance now on the Control page
     new = target if retarget else last
     if retarget or others or abs(held - new) > ix["repair"]:
         if hasattr(broker, "cancel_stale"):
@@ -282,6 +282,7 @@ def step_sleeve(name, sc, prices, broker, m, nav, positions, d, state_dir):
     rets = prices.pct_change()
     fills, events, alerts = [], [], []
     prefix = f"af-{name[:3]}-{d}"
+    forced = os.environ.get("ALPHAFORGE_FORCE") in (name, "all")  # Rebalance now: skip the band / schedule
 
     m["high_water"] = max(m.get("high_water") or nav, nav)
     dd = nav / m["high_water"] - 1 if m["high_water"] > 0 else 0.0
@@ -302,7 +303,7 @@ def step_sleeve(name, sc, prices, broker, m, nav, positions, d, state_dir):
         m["pending"] = None
     elif name == "equity" and (sc.get("index") or {}).get("enabled"):
         m.setdefault("index_start", d)  # the day the sleeve switched to the index (paper tracking starts here)
-        f, e = index_step(sc, prices, broker, m, nav, positions, px, prefix)
+        f, e = index_step(sc, prices, broker, m, nav, positions, px, prefix, forced)
         fills += f
         events += e
     else:
@@ -317,8 +318,8 @@ def step_sleeve(name, sc, prices, broker, m, nav, positions, d, state_dir):
             m["pending"] = None
             positions = {s: q for s, q in broker.positions().items() if q["cls"] == sc["cls"]}
         waiting = m.get("awaiting") or {}
-        approved = os.environ.get("ALPHAFORGE_APPROVE") in (name, "all")
-        reb, swp = signal_due(name, sc, date, m) or waiting.get("kind") == "rebalance", False
+        approved = os.environ.get("ALPHAFORGE_APPROVE") in (name, "all") or forced  # pressing Rebalance now is the approval
+        reb, swp = forced or signal_due(name, sc, date, m) or waiting.get("kind") == "rebalance", False
         if not reb:
             swp = swap_due(prices.index, m, strat)
         if (reb or swp) and sc.get("require_approval") and not approved:

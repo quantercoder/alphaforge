@@ -15,6 +15,11 @@ on:
         description: "Run the trading step (otherwise refresh quotes only)"
         type: boolean
         default: false
+      force:
+        description: "Rebalance now, skipping the band and the schedule"
+        type: choice
+        options: [none, equity, crypto, all]
+        default: none
       approve:
         description: "Approve the waiting rebalance/swap (when require_approval is on) and trade now"
         type: choice
@@ -51,8 +56,9 @@ jobs:
           ALPHAFORGE_CONFIRM_LIVE: ${{ secrets.ALPHAFORGE_CONFIRM_LIVE }}   # a secret, so a Control-page token (no Secrets permission) cannot set it
           ALPHAFORGE_KILL: ${{ vars.ALPHAFORGE_KILL }}
           ALPHAFORGE_APPROVE: ${{ inputs.approve != 'none' && inputs.approve || '' }}
+          ALPHAFORGE_FORCE: ${{ inputs.force != 'none' && inputs.force || '' }}
         run: |
-          if [ "${{ github.event.schedule }}" = "15 21 * * 1,2,3,4,5" ] || [ "${{ inputs.trade }}" = "true" ] || [ -n "$ALPHAFORGE_APPROVE" ]; then
+          if [ "${{ github.event.schedule }}" = "15 21 * * 1,2,3,4,5" ] || [ "${{ inputs.trade }}" = "true" ] || [ -n "$ALPHAFORGE_APPROVE" ] || [ -n "$ALPHAFORGE_FORCE" ]; then
             python -m alphaforge.live
           else
             python -m alphaforge.live --quotes-only

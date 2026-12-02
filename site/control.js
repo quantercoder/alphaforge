@@ -164,7 +164,9 @@ async function renderApprovals() {
 
 function renderRuns() {
   const runs = [
-    ["terminal.yml", { trade: "true" }, "Run stocks + crypto trend now", "Trades if a rebalance is due (approval rules still apply)."],
+    ["terminal.yml", { force: "equity", trade: "true" }, "Rebalance stocks now", "Moves the stock sleeve to today's target now, skipping the band. Stocks fill at the next open if the market is closed."],
+    ["terminal.yml", { force: "crypto", trade: "true" }, "Rebalance crypto trend now", "New signal and trades now instead of waiting for the weekly rebalance. If every coin is in a downtrend, the target is cash."],
+    ["terminal.yml", { trade: "true" }, "Run stocks + crypto trend now", "Trades only if a rebalance is due (the band and the weekly schedule apply)."],
     ["terminal.yml", {}, "Refresh the terminal", "Quotes and pages only, no trading."],
     ["ai.yml", { analyze: "true" }, "Run the AI desk analysis now", "New theses; trades what the risk engine allows."],
     ["ai.yml", {}, "Check AI stops now", "Stop-loss, take-profit and approvals only."],

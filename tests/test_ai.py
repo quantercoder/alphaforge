@@ -127,3 +127,20 @@ def test_control_ranges_block_bad_settings(tmp_path):
     with pytest.raises(ValueError, match="ai.stop_loss"):
         load_config(str(p))
     assert len(validate({"ai": {"analyst": "x", "max_positions": 2.5}, "index": {"enabled": "yes"}})) == 3
+
+
+def test_rebalance_now_skips_the_band(tmp_path):
+    from alphaforge.live import index_step
+    rng = np.random.default_rng(2)
+    idx = pd.bdate_range("2024-01-01", periods=400)
+    spy = pd.Series(500 * np.exp(np.cumsum(rng.normal(0.0004, 0.01, 400))), idx)
+    prices = pd.DataFrame({"SPY": spy})
+    sc = {"cls": "us_equity", "fractional": False, "min_trade_notional": 0, "max_order_notional": 1e9,
+          "index": {"symbol": "SPY", "target_vol": 0.2, "max_leverage": 1.5, "trend_filter": True, "band": 0.5, "repair": 0.5}}
+    broker = SimBroker(str(tmp_path / "a.json"), 100_000, 0, 0)
+    px = prices.iloc[-1]
+    m = {"index_w": 0.5}
+    held = {"SPY": {"qty": 50_000 // px["SPY"], "avg_cost": px["SPY"], "cls": "us_equity"}}
+    assert index_step(sc, prices, broker, dict(m), 100_000, held, px, "t")[0] == []    # inside the band: no trade
+    fills, ev = index_step(sc, prices, broker, dict(m), 100_000, held, px, "t", forced=True)
+    assert fills and "rebalanced" in ev[-1]
