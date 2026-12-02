@@ -1,0 +1,67 @@
+name: order
+# A manual buy or sell from the Control page (alphaforge/manual.py). Paper account; kept apart from the
+# automatic strategies (client ids "man-"), which never see or sell manual holdings.
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: "Stock ticker (AAPL) or crypto pair (BTC/USD)"
+        type: string
+        required: true
+      side:
+        description: "buy or sell"
+        type: choice
+        options: [buy, sell]
+      amount:
+        description: "Buy: dollars. Sell: quantity, or all"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: order
+  cancel-in-progress: false
+
+jobs:
+  order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Place the order
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPHAFORGE_CONFIRM_LIVE: ${{ secrets.ALPHAFORGE_CONFIRM_LIVE }}
+          SYMBOL: ${{ inputs.symbol }}
+          SIDE: ${{ inputs.side }}
+          AMOUNT: ${{ inputs.amount }}
+        run: python -m alphaforge.manual --symbol "$SYMBOL" --side "$SIDE" --amount "$AMOUNT"
+
+      - name: Commit the order log
+        if: always()
+        run: |
+          git config user.name "alphaforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/manual.jsonl || true
+          if ! git diff --cached --quiet; then
+            git commit -m "manual order: $(date -u +%FT%H:%M)"
+            git pull --rebase -q && git push
+          fi
+
+      - name: Fail if the order was refused (GitHub emails the repository owner)
+        if: always()
+        run: |
+          if [ -s alerts.txt ]; then
+            echo "::error::Manual order refused"
+            cat alerts.txt
+            exit 1
+          fi

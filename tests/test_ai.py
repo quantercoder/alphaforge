@@ -144,3 +144,20 @@ def test_rebalance_now_skips_the_band(tmp_path):
     assert index_step(sc, prices, broker, dict(m), 100_000, held, px, "t")[0] == []    # inside the band: no trade
     fills, ev = index_step(sc, prices, broker, dict(m), 100_000, held, px, "t", forced=True)
     assert fills and "rebalanced" in ev[-1]
+
+
+def test_manual_orders_stay_out_of_the_strategies(tmp_path):
+    from alphaforge import manual
+    held = {"AAPL": 3.0}
+    assert manual.plan("AAPL", "buy", "500", 190.0, {}, 25_000) == 2
+    assert manual.plan("BTC/USD", "buy", "100", 50_000.0, {}, 5_000) == pytest.approx(0.002)
+    assert manual.plan("AAPL", "sell", "all", 190.0, held, 25_000) == -3
+    for bad in [("AAPL; rm", "buy", "5"), ("AAPL", "buy", "99999"), ("MSFT", "sell", "all"), ("AAPL", "short", "1")]:
+        with pytest.raises(ValueError):
+            manual.plan(*bad, 190.0, held, 25_000)
+    b = SimBroker(str(tmp_path / "a.json"), 100_000, 0, 0)
+    b.submit("SPY", 10, 500.0, client_id="af-equ-x")
+    b.submit("SPY", 2, 500.0, client_id="man-1-SPY")
+    nv = navs(b, load_config(None), {}, pd.Series({"SPY": 500.0}))
+    assert nv["positions"]["SPY"]["qty"] == 10 and nv["manual"] == 1_000
+    assert nv["equity"] == pytest.approx(99_000)   # the sleeve excludes the manual shares

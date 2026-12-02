@@ -177,6 +177,34 @@ function renderRuns() {
   $("runb").querySelectorAll("button").forEach((b) => b.onclick = () => { const [w, i, n] = runs[+b.dataset.k]; dispatch(w, i, n).catch(fail); });
 }
 
+// ---------------------------------------------------------------- manual orders
+
+async function renderManual() {
+  const ai = await raw("site/ai.json").catch(() => null);
+  const mine = ((ai && ai.alpaca && ai.alpaca.positions) || []).filter((p) => /Manual/.test(p.owner));
+  const log = (await raw("state/manual.jsonl").catch(() => [])).slice(-8).reverse();
+  $("manb").innerHTML = `<div class="form">
+      <label>Symbol <input id="msym" placeholder="AAPL or BTC/USD" maxlength="10" size="10" ${login ? "" : "disabled"}></label>
+      <label>Side <select id="mside" ${login ? "" : "disabled"}><option>buy</option><option>sell</option></select></label>
+      <label><span id="mlbl">Amount ($)</span> <input id="mamt" placeholder="500" maxlength="12" size="8" ${login ? "" : "disabled"}></label>
+      <button id="mgo" class="btn on" ${login ? "" : "disabled"}>Send order</button></div>
+    ${mine.length ? `<div class="sub">Your manual holdings</div><table><thead><tr><th>Symbol</th><th>Qty</th><th>Last</th><th>P&L</th></tr></thead><tbody>${mine.map((p) =>
+      `<tr><td class="s">${esc(p.symbol)}</td><td>${esc(p.qty)}</td><td>${esc(p.last)}</td><td>${esc(p.owner)}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${log.length ? `<div class="sub">Recent manual orders</div><table><tbody>${log.map((o) =>
+      `<tr><td class="mut">${esc((o.time || "").replace("T", " ").slice(0, 16))}</td><td class="s">${esc(o.side)} ${esc(o.symbol)}</td><td>${esc(o.qty ?? o.amount)}</td>
+       <td class="${/refused|error|rejected/.test(o.status) ? "dn" : "up"}">${esc(o.status)}</td><td class="l wrap mut">${esc(o.error || "")}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${note("Buy: an amount in dollars. Sell: a quantity, or <b>all</b>. Manual trades are yours alone: the automatic strategies never see or sell them, and a manual sell can only sell what you bought by hand. Crypto fills right away; stocks fill now in market hours, otherwise at the next open. Max order size is the one in the risk settings.")}`;
+  if (!login) return;
+  $("mside").onchange = () => { $("mlbl").textContent = $("mside").value === "buy" ? "Amount ($)" : "Quantity or all"; $("mamt").placeholder = $("mside").value === "buy" ? "500" : "all"; };
+  $("mgo").onclick = () => {
+    const sym = $("msym").value.trim().toUpperCase(), side = $("mside").value, amt = $("mamt").value.trim().toLowerCase();
+    if (!/^([A-Z]{1,5}(\.[A-Z])?|[A-Z]{2,6}\/USD)$/.test(sym)) return fail("Symbol: a stock ticker like AAPL or a crypto pair like BTC/USD");
+    if (side === "buy" ? !(+amt >= 1) : !(amt === "all" || +amt > 0)) return fail(side === "buy" ? "Amount: dollars, at least 1" : "Quantity: a number or all");
+    if (!confirm(`${side.toUpperCase()} ${sym}: ${side === "buy" ? "$" + amt : amt} on the Alpaca paper account?`)) return;
+    dispatch("order.yml", { symbol: sym, side, amount: amt }, `Manual ${side} ${sym}`).catch(fail);
+  };
+}
+
 // ---------------------------------------------------------------- kill switch
 
 async function renderKill() {
@@ -238,7 +266,7 @@ async function init() {
     renderSettings();
   } catch (e) { $("setb").innerHTML = note("Couldn't load the settings: " + esc(e.message)); }
   renderRuns();
-  for (const f of [renderApprovals, renderKill, renderAlerts]) f().catch((e) => console.error(f.name, e));
+  for (const f of [renderApprovals, renderManual, renderKill, renderAlerts]) f().catch((e) => console.error(f.name, e));
 }
 
 function tick() { $("ny").textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false }); }

@@ -343,6 +343,7 @@ CONTROL = '''<!doctype html>
   <section class="p" id="capr"><h2><span>Waiting for your approval</span><small>high-risk buys and held rebalances</small></h2><div class="body" id="aprb"></div></section>
   <section class="p" id="cset"><h2><span>Risk settings</span><small>live.json, checked against safe ranges on every run</small></h2>
     <div class="form" id="settabs"></div><div class="body" id="setb"></div></section>
+  <section class="p" id="cman"><h2><span>Manual order</span><small>buy or sell by hand, apart from the strategies</small></h2><div class="body" id="manb"></div></section>
   <section class="p" id="crun"><h2><span>Run now</span><small>GitHub Actions</small></h2><div class="body" id="runb"></div></section>
   <section class="p" id="ckil"><h2><span>Kill switch</span><small>stop a part, sell its holdings</small></h2><div class="body" id="killb"></div></section>
   <section class="p" id="calr"><h2><span>Alerts and notifications</span></h2><div class="body" id="alrb"></div></section>

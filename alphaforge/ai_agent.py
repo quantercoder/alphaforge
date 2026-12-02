@@ -116,16 +116,17 @@ def _cid(f):
 
 # ---------------------------------------------------------------- the pot's ledger
 
-def ledger_from_fills(fills, budget, fee):
-    """Quantity per coin and cash, from the pot's own fills. Buys are recorded net of the fee Alpaca
-    takes in coin, so a full sell never asks for more than the account holds."""
+def ledger_from_fills(fills, budget, fee, prefix="ai-"):
+    """Quantity per symbol and cash, from one pot's own fills (client ids starting `prefix`). Crypto buys are
+    recorded net of the fee Alpaca takes in coin, so a full sell never asks for more than the account holds."""
     qty, cash = {}, float(budget)
     for f in fills:
-        if not _cid(f).startswith("ai-") or not f.get("price"):
+        if not _cid(f).startswith(prefix) or not f.get("price"):
             continue
         q = float(f["qty"])
         cash -= q * float(f["price"])
-        qty[f["symbol"]] = qty.get(f["symbol"], 0.0) + (q * (1 - fee) if q > 0 else q)
+        net = q * (1 - fee) if q > 0 and "/" in f["symbol"] else q
+        qty[f["symbol"]] = qty.get(f["symbol"], 0.0) + net
     return {s: q for s, q in qty.items() if q > 1e-9}, cash
 
 
@@ -617,26 +618,26 @@ def site_data(desk, px=None, btc=None):
 
 def owner(cid):
     cid = cid or ""
-    return ("AI desk" if cid.startswith("ai-") else "Stocks" if cid.startswith("af-equ") else
+    return ("AI desk" if cid.startswith("ai-") else "Manual" if cid.startswith("man-") else
+            "Stocks" if cid.startswith("af-equ") else
             "Crypto trend" if cid.startswith("af-cry") else "by hand")
 
 
 def alpaca_view(broker, lc):
     """The real Alpaca paper account as the broker reports it: totals, every position (stocks and crypto)
     with the part of the system it belongs to, and the latest orders."""
+    from . import manual
     acct = broker.account()
     ai = (ledger(broker, lc) or {"qty": {}})["qty"]
+    man, _ = manual.holdings(broker)
     pos = []
     for s, p in sorted(broker.positions().items(), key=lambda kv: -(kv[1].get("mv") or 0)):
-        mine = ai.get(s, 0.0)
-        if p["cls"] == "us_equity":
-            who = "Stocks"
-        elif mine >= 0.99 * p["qty"]:
-            who = "AI desk"
-        elif mine:
-            who = f"Crypto trend + AI desk ({mine / p['qty']:.0%})"
-        else:
-            who = "Crypto trend"
+        parts = {"Manual": man.get(s, 0.0), "AI desk": ai.get(s, 0.0)}
+        rest = p["qty"] - sum(parts.values())
+        parts = {k: v for k, v in parts.items() if v > 0}
+        if rest > 0.01 * p["qty"]:
+            parts = {("Stocks" if p["cls"] == "us_equity" else "Crypto trend"): rest, **parts}
+        who = " + ".join(k if len(parts) == 1 else f"{k} {v / p['qty']:.0%}" for k, v in parts.items()) or "?"
         pos.append({"symbol": s, "cls": p["cls"], "qty": p["qty"], "avg": p["avg_cost"], "last": p.get("last"),
                     "mv": p.get("mv"), "upl": p.get("upl"), "upl_pct": p.get("upl_pct"), "day_pl": p.get("day_pl"),
                     "owner": who})

@@ -194,7 +194,8 @@ Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.
 |---|---|
 | Risk settings (Stocks / Crypto trend / AI desk) | commits the changed values to `live.json` (you confirm the list first) |
 | Approve / Reject | starts `ai.yml` with `approve`/`reject`, or `terminal.yml` with `approve` and `trade` |
-| Run now | starts the workflow by hand |
+| Run now | starts the workflow by hand; **Rebalance stocks / crypto trend now** passes `force`, which skips the band and the weekly schedule (and counts as approval) |
+| Manual order | starts `order.yml` (`alphaforge/manual.py`): buy for a dollar amount, sell a quantity or all. Manual trades use client ids `man-`; `live.navs` carves them out like the AI pot, funded from the stock sleeve, so no strategy sees or sells them. A manual sell can only sell manual holdings. Max order size and paper-only rules apply |
 | Kill switch / Resume | sets or deletes the `ALPHAFORGE_KILL` repository variable; Resume after a drawdown halt deletes `state/KILL*` |
 | Alerts | reads `state/alerts.jsonl`; failed runs are what GitHub emails you about |
 
