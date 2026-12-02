@@ -167,3 +167,7 @@ CI runs on Python 3.11 and 3.12 on every push.
 ---
 
 Research software, not investment advice. Past backtested performance does not predict future returns.
+
+## Control
+
+`control.html`: change the risk settings of each part (stocks, crypto trend, AI desk), approve or reject waiting trades, start runs and use the kill switch, all from the page. It saves by committing to the repository with your own GitHub token, and every value is range-checked before any run trades. See [LIVE_TRADING.md](docs/LIVE_TRADING.md#control-page).

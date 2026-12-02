@@ -186,9 +186,27 @@ Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.
 - The pot's cash is bookkeeping inside one account; Alpaca doesn't ring-fence it.
 - The analyst's theses are not a demonstrated edge. Test 10 ([PREREGISTRATION_10.md](PREREGISTRATION_10.md)) decides that, and every earlier test in this project found none.
 
+## Control page
+
+`control.html`: one page for direct control, no code edits. The site is static, so each button is a GitHub API call made with **your own token**, which stays in your browser:
+
+| On the page | What it does on GitHub |
+|---|---|
+| Risk settings (Stocks / Crypto trend / AI desk) | commits the changed values to `live.json` (you confirm the list first) |
+| Approve / Reject | starts `ai.yml` with `approve`/`reject`, or `terminal.yml` with `approve` and `trade` |
+| Run now | starts the workflow by hand |
+| Kill switch / Resume | sets or deletes the `ALPHAFORGE_KILL` repository variable; Resume after a drawdown halt deletes `state/KILL*` |
+| Alerts | reads `state/alerts.jsonl`; failed runs are what GitHub emails you about |
+
+**Token:** a fine-grained personal access token, only for this repository, with Contents, Actions and Variables set to read and write, expiring in 90 days. Create it at github.com/settings/personal-access-tokens/new. Without a token the page is read-only.
+
+**Safe ranges:** every setting the page can change has a range in `alphaforge/controls.py`. `live.load_config` refuses to trade if any value is outside its range, whether it was typed on the page or by hand. The page also checks the ranges before saving. The page cannot change `live_money`, the broker or the schedules.
+
+Changes apply from each part's next run: stocks and crypto trend at 21:15 UTC on weekdays, the AI desk hourly.
+
 ## Stopping it
 
-- **Now:** set the repository variable `ALPHAFORGE_KILL` to `1` (everything), `equity`, `crypto` or `ai`, or create `state/KILL` / `state/KILL_CRYPTO` / `state/KILL_AI`. The next trading run flattens that sleeve and trades nothing more in it.
+- **Now:** the Kill switch on the Control page, or set the repository variable `ALPHAFORGE_KILL` to `1` (everything), `equity`, `crypto` or `ai`, or create `state/KILL` / `state/KILL_CRYPTO` / `state/KILL_AI`. The next trading run flattens that sleeve and trades nothing more in it.
 - **Resume:** delete the file (and unset the variable). A drawdown halt always needs a person to do this.
 - **Alpaca directly:** "Close all positions" in the Alpaca dashboard works at any time, independent of this code.
 
