@@ -1,13 +1,14 @@
-"""AI crypto desk: Claude writes the thesis, a fixed risk engine decides, Alpaca paper executes.
+"""AI crypto desk: an analyst writes the thesis, a fixed risk engine decides, Alpaca paper executes.
 
-    python -m alphaforge.ai_agent              # hourly: stops, take-profits, approvals; Claude once a day
-    python -m alphaforge.ai_agent --analyze    # force a Claude analysis now
+    python -m alphaforge.ai_agent              # hourly: stops, take-profits, approvals; analysis once a day
+    python -m alphaforge.ai_agent --analyze    # force an analysis now
 
 Every run:  mark the book -> drawdown halt / kill switch -> exits (stop-loss, take-profit, max hold)
-            -> approvals and rejections from the operator -> (analysis due) Claude theses -> risk engine
+            -> approvals and rejections from the operator -> (analysis due) analyst theses -> risk engine
             -> low-risk buys go straight to Alpaca; high-risk buys wait for approval.
 
-Claude never sizes or places an order. It returns a thesis per coin; the risk engine applies the
+The analyst never sizes or places an order: by default it is a free set of trend rules
+(rule_analyst); with "analyst": "claude" it is Claude via the API (paid). Either returns a thesis per coin; the risk engine applies the
 operator's rules (live.json "ai" block) and is the only thing that can trade. The pot is separate
 from the trend-following crypto sleeve: its holdings are the sum of its own fills (client ids
 starting "ai-"), and live.navs subtracts them so the two never trade each other's coins.
@@ -46,7 +47,8 @@ AI_DEFAULTS = {
     "approve_vol": 1.00,           # the coin's 30-day volatility above 100% a year
     "approve_exposure": 0.40,      # the buy would take coins above 40% of the pot
     "pending_hours": 24,           # an unapproved buy expires after a day (the thesis is stale)
-    # Claude
+    # the analyst: "rules" (free, built in) or "claude" (needs an ANTHROPIC_API_KEY secret; paid per call)
+    "analyst": "rules",
     "model": "claude-opus-5-5",
     "effort": "high",
     "analyze_hour_utc": 14,        # one analysis a day, on the first run at or after this hour
@@ -248,6 +250,52 @@ def ask_claude(ac, feats, book_view, client=None):
     return json.loads(text), usage
 
 
+# ---------------------------------------------------------------- the free analyst
+
+def rule_analyst(feats, held):
+    """Theses from fixed trend rules, in the same shape Claude returns. No API, no cost.
+
+    buy   above both the 20- and 50-day averages, up over 30 days, RSI under 70 (not chasing a spike)
+    exit  a held coin below its 20-day average and down over the week (the trend broke)
+    Confidence starts at 0.60 and adds 0.05 for each extra confirmation (up over 7 and 90 days, rising volume)."""
+    coins, ups = [], 0
+    for s, f in feats.items():
+        name = s.split("/")[0]
+        p, m20, m50 = f["price"], f["vs_ma20"], f["vs_ma50"]
+        ma50 = p / (1 + m50)
+        up = m20 > 0 and m50 > 0 and f["ret_30d"] > 0
+        ups += up
+        extra = sum([f["ret_7d"] > 0, (f["ret_90d"] or 0) > 0, (f["volume_7d_vs_30d"] or 0) > 1])
+        conf = round(0.60 + 0.05 * extra, 2)
+        if f["vol_30d"] > 0.9 or f["rsi14"] > 75 or f["from_90d_low"] > 1.0:
+            risk = "high"
+        else:
+            risk = "medium" if f["vol_30d"] > 0.6 else "low"
+        trend = (f"{name} is {m20:+.1%} vs its 20-day and {m50:+.1%} vs its 50-day average, "
+                 f"{f['ret_30d']:+.1%} over 30 days, RSI {f['rsi14']:.0f}.")
+        if s in held:
+            broke = m20 < 0 and f["ret_7d"] < 0
+            action = "exit" if broke else "hold"
+            thesis = trend + (" The trend has broken: below the 20-day average and down on the week." if broke
+                              else " The trend that justified the position is intact enough to hold.")
+        elif up and f["rsi14"] < 70:
+            action = "buy"
+            thesis = trend + " Price trend is up on every horizon checked, without an overbought reading."
+        elif up:
+            action, conf = "avoid", 0.5
+            thesis = trend + f" Trend is up but RSI {f['rsi14']:.0f} is overbought; waiting for a pullback."
+        else:
+            action, conf = "avoid", 0.5
+            thesis = trend + " No uptrend: at least one of the 20-day, 50-day or 30-day checks is negative."
+        coins.append({"symbol": s, "action": action, "confidence": conf, "risk_level": risk, "thesis": thesis,
+                      "reasoning": f"30-day volatility {f['vol_30d']:.0%} a year; {f['from_90d_high']:+.0%} from the "
+                                   f"90-day high, {f['from_90d_low']:+.0%} from the low; 7-day volume "
+                                   f"{(f['volume_7d_vs_30d'] or 0):.2f}x the 30-day average.",
+                      "invalidation": f"a close below the 50-day average ({ma50:.4g})", "horizon_days": 30})
+    view = f"{ups} of {len(feats)} coins are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
+    return {"market_view": view, "coins": coins}
+
+
 # ---------------------------------------------------------------- risk engine
 
 def size_buy(ac, nav, cash, exposure, confidence):
@@ -442,7 +490,7 @@ class Desk:
         last = self.book.get("last_analysis")
         due = analyze or ((last or "")[:10] != day and now.hour >= ac["analyze_hour_utc"])
         if due and not halted:
-            if not os.environ.get("ANTHROPIC_API_KEY"):
+            if ac["analyst"] == "claude" and not os.environ.get("ANTHROPIC_API_KEY") and client is None:
                 self.book["note"] = "Claude analysis skipped: the ANTHROPIC_API_KEY secret is not set"
             else:
                 self.analyze(px, L, nav, exposure, blocked, client)
@@ -460,13 +508,17 @@ class Desk:
                 "positions": {s: {"entry": p["entry"], "now": px.get(s), "pnl": px.get(s, p["entry"]) / p["entry"] - 1,
                                   "stop": p["stop"], "target": p["target"], "opened": p["opened"][:10],
                                   "thesis": p.get("thesis")} for s, p in self.book["positions"].items()}}
-        try:
-            out, usage = ask_claude(ac, feats, view, client)
-        except Exception as e:  # API down or bad output: no new trades today, exits still run hourly
-            self.alerts.append(f"ai: Claude analysis failed: {type(e).__name__}: {str(e)[:200]}")
-            return
-        cost = usage["input"] * 4e-6 + usage["output"] * 20e-6  # Opus 5.5 list price; ponytail: ignores cache discounts
-        self.book["costs"] = {"usd": round(self.book["costs"]["usd"] + cost, 4), "calls": self.book["costs"]["calls"] + 1}
+        if ac["analyst"] != "claude":
+            out = rule_analyst(feats, set(self.book["positions"]))
+        else:
+            try:
+                out, usage = ask_claude(ac, feats, view, client)
+            except Exception as e:  # API down or bad output: no new trades today, exits still run hourly
+                self.alerts.append(f"ai: Claude analysis failed: {type(e).__name__}: {str(e)[:200]}")
+                return
+            cost = usage["input"] * 4e-6 + usage["output"] * 20e-6  # Opus 5.5 list price; ponytail: ignores cache discounts
+            self.book["costs"] = {"usd": round(self.book["costs"]["usd"] + cost, 4), "calls": self.book["costs"]["calls"] + 1}
+            self.book["usage"] = usage
         self.book["last_analysis"] = _iso()
         if out is None:
             self.book["note"] = "Claude declined the analysis (refusal); no new trades today"
@@ -505,7 +557,6 @@ class Desk:
             rows.append({"time": aid, **idea, "symbol": s, "verdict": verdict, "risk_notes": why, "notional": notional})
         self._write("theses.jsonl", rows)
         self.book["market_view"] = out["market_view"]
-        self.book["usage"] = usage
 
     def save(self):
         with open(os.path.join(self.dir, "book.json"), "w") as f:
@@ -549,7 +600,7 @@ def site_data(desk, px=None, btc=None):
                                 "max_exposure", "max_positions", "min_confidence", "daily_loss_limit",
                                 "max_drawdown_halt", "cooldown_days", "approve_vol", "approve_exposure", "pending_hours")}
     return {
-        "asof": _iso(), "since": ac["since"], "model": ac["model"], "rules": rules, "universe": ac["universe"],
+        "asof": _iso(), "since": ac["since"], "model": ac["model"] if ac["analyst"] == "claude" else "rule analyst (free)", "rules": rules, "universe": ac["universe"],
         "nav": b.get("nav"), "exposure": b.get("exposure"), "drawdown": b.get("drawdown"), "halted": b.get("halted"),
         "high_water": b.get("high_water"), "day": b.get("day"), "note": b.get("note"),
         "market_view": b.get("market_view"), "last_analysis": b.get("last_analysis"), "costs": b.get("costs"),

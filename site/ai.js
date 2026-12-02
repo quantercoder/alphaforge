@@ -1,5 +1,5 @@
 "use strict";
-// AlphaForge AI Desk: renders ai.json. Claude writes theses; the risk engine decides; Alpaca paper executes.
+// AlphaForge AI Desk: renders ai.json. The analyst writes theses; the risk engine decides; Alpaca paper executes.
 // The desk commits ai.json hourly, so read the repository's copy first (fresh without a redeploy).
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +33,7 @@ function renderStrip() {
     ["Status", A.halted ? '<b class="dn">HALTED</b>' : A.pending.length ? `<b class="amber">${A.pending.length} to approve</b>` : '<b class="up">trading</b>'],
     ["Stop / target", `${pct(-R.stop_loss, 0)} / ${pct(R.take_profit, 0)}`],
     ["Closed trades", A.closed.n ? `${A.closed.wins}/${A.closed.n} won <small class="${cls(A.closed.avg)}">avg ${pct(A.closed.avg)}</small>` : "none yet"],
-    ["Claude", `${A.costs ? A.costs.calls : 0} calls <small class="mut">≈$${fmt(A.costs ? A.costs.usd : 0)}</small>`],
+    ["Analyst", A.costs && A.costs.calls ? `Claude: ${A.costs.calls} calls <small class="mut">≈$${fmt(A.costs.usd)}</small>` : "rules <small class=\"mut\">free</small>"],
   ];
   $("lstrip").innerHTML = tiles.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="v">${v}</div></div>`).join("");
 }
@@ -44,7 +44,7 @@ function renderPending() {
     `<tr><td class="s"><b>${esc(p.id)}</b></td><td class="s">${esc(p.symbol)}</td><td>${usd(p.notional)}</td><td>${fmt(p.confidence)}</td>
      <td>${esc(p.risk_level)}</td><td class="l wrap amber">${p.flags.map(esc).join("<br>")}</td><td class="l wrap">${esc(p.thesis)}</td><td class="mut">${when(p.created)}</td></tr>`))
     + note(`To approve: <a href="${ACTIONS}">Actions → ai → Run workflow</a>, put the ID (or <b>all</b>) in <i>approve</i>, or in <i>reject</i> to drop it. The risk engine re-checks the buy at the price and limits of that moment. Unapproved buys expire after ${A.rules.pending_hours} hours.`)
-    : note(`Nothing waiting. A buy waits here when Claude rates it high risk, the coin's 30-day volatility is above ${pct(A.rules.approve_vol, 0, false)}, or the buy would take the pot above ${pct(A.rules.approve_exposure, 0, false)} invested. Everything else inside the limits trades on its own.`);
+    : note(`Nothing waiting. A buy waits here when the analyst rates it high risk, the coin's 30-day volatility is above ${pct(A.rules.approve_vol, 0, false)}, or the buy would take the pot above ${pct(A.rules.approve_exposure, 0, false)} invested. Everything else inside the limits trades on its own.`);
 }
 
 function renderPositions() {
@@ -61,7 +61,7 @@ function renderTheses() {
   $("thsub").textContent = A.last_analysis ? `${A.model} · ${when(A.last_analysis)}` : "";
   $("thb").innerHTML = (A.note ? note(`<b class="amber">${esc(A.note)}</b>`) : "")
     + (A.market_view ? `<p class="view">${esc(A.market_view)}</p>` : "")
-    + (T.length ? table(["Coin", "Claude says", "Conf.", "Risk", "Thesis and reasoning", "Wrong if", "Risk engine"], T.map((t) =>
+    + (T.length ? table(["Coin", "Analyst says", "Conf.", "Risk", "Thesis and reasoning", "Wrong if", "Risk engine"], T.map((t) =>
       `<tr><td class="s">${esc(t.symbol)}</td><td><b>${esc(t.action)}</b></td><td>${fmt(t.confidence)}</td><td>${esc(t.risk_level)}</td>
        <td class="l wrap">${esc(t.thesis)}<br><small class="mut">${esc(t.reasoning)}</small></td><td class="l wrap mut">${esc(t.invalidation)}</td>
        <td class="l wrap ${VERDICT[t.verdict] || ""}">${t.verdict === "info" ? "–" : esc(t.verdict)}${t.notional ? ` ${usd(t.notional)}` : ""}${t.risk_notes && t.risk_notes.length ? `<br><small>${t.risk_notes.map(esc).join("; ")}</small>` : ""}</td></tr>`))

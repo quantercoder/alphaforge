@@ -1,15 +1,15 @@
 # Pre-registration 10: the AI crypto desk
 
-Committed before the desk's first trade (2026-12-02). Rules, prompt, model and data are frozen for the test window; any change restarts it and counts as a new trial.
+Committed before the desk's first trade (2026-12-02); amended the same day, still before any trade, to use the free rule analyst instead of Claude. Rules, analyst and data are frozen for the test window; any change restarts it and counts as a new trial.
 
 ## Question
 
-Does a Claude-written thesis, traded through the fixed risk engine of `alphaforge/ai_agent.py`, beat simply holding bitcoin, after costs, on the Alpaca paper account?
+Does the desk's analyst (fixed trend rules, `rule_analyst`), traded through the fixed risk engine of `alphaforge/ai_agent.py`, beat simply holding bitcoin, after costs, on the Alpaca paper account?
 
 ## Setup (frozen)
 
 - Pot: $10,000 paper, from `ai.since` = 2026-12-02T00:00:00Z. Universe: the 12 coins in `AI_DEFAULTS["universe"]`.
-- Model `claude-opus-5-5`, effort `high`, the `SYSTEM` prompt and `SCHEMA` as committed, one analysis a day.
+- Analyst `"rules"`: `rule_analyst` as committed, one analysis a day. Switching to `"claude"` would be a new trial with its own window.
 - Risk rules as in `live.json` > `"ai"` on this commit: stop 8%, target 16%, 1% risk per trade, max 20% per coin, 60% invested, 4 positions, minimum confidence 0.60, daily loss limit 3%, halt at 25%.
 - Approvals: buys you approve count as the desk's trades; rejected and expired ones don't trade. The approval rate is reported.
 
@@ -48,4 +48,4 @@ Six months of daily data is short. A real but modest edge would very likely not 
 
 ## Prior expectation
 
-No edge. Claude sees only public prices, which the project's eight price-based tests found no edge in. Its value here is discipline and explanation, not prediction: every trade has a written thesis and an invalidation, and the risk engine enforces sizing and exits that a person trading by hand often skips.
+No edge. The analyst sees only public prices, which the project's eight price-based tests found no edge in; its rules are close to the trend sleeve's, so expect returns correlated with that sleeve. Its value here is discipline and explanation, not prediction: every trade has a written thesis and an invalidation, and the risk engine enforces sizing and exits that a person trading by hand often skips.

@@ -35,7 +35,7 @@ def env(tmp_path, monkeypatch):
     for k in ("ALPHAFORGE_AI_APPROVE", "ALPHAFORGE_AI_REJECT", "ALPHAFORGE_KILL"):
         monkeypatch.delenv(k, raising=False)
     lc = {**load_config(None), "ai": {"enabled": True, "since": "2026-01-01T00:00:00+00:00",
-                                       "universe": list(px)}}
+                                       "universe": list(px), "analyst": "claude"}}
     broker = SimBroker(str(tmp_path / "a.json"), 100_000, slippage_bps=0, commission_bps=0)
     return lc, broker, px, str(tmp_path)
 
@@ -100,3 +100,19 @@ def test_drawdown_halt_flattens(env):
     desk = ai_agent.Desk(lc, broker, state)
     log, alerts = desk.run()
     assert desk.book["halted"] and not desk.book["positions"] and any("drawdown halt" in a for a in alerts)
+
+
+def test_rule_analyst(env):
+    lc, broker, px, state = env
+    lc = {**lc, "ai": {**lc["ai"], "analyst": "rules"}}
+    f = {"price": 110.0, "ret_1d": 0.01, "ret_7d": 0.03, "ret_30d": 0.10, "ret_90d": 0.2, "vol_30d": 0.5,
+         "vs_ma20": 0.04, "vs_ma50": 0.08, "rsi14": 60.0, "from_90d_high": -0.02, "from_90d_low": 0.4,
+         "volume_7d_vs_30d": 1.2}
+    out = ai_agent.rule_analyst({"A/USD": f, "B/USD": {**f, "vs_ma20": -0.02, "ret_7d": -0.03}}, held={"B/USD"})
+    a, b = out["coins"]
+    assert (a["action"], a["confidence"], a["risk_level"]) == ("buy", 0.75, "low")
+    assert b["action"] == "exit"
+    assert ai_agent.rule_analyst({"A/USD": {**f, "rsi14": 80}}, set())["coins"][0]["action"] == "avoid"
+    desk = ai_agent.Desk(lc, broker, state)
+    desk.run(analyze=True)  # no client, no key needed
+    assert desk.book["last_analysis"] and desk.book["costs"]["calls"] == 0

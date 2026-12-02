@@ -11,7 +11,7 @@
   "index": {"enabled": true, "symbol": "SPY", "target_vol": 0.20, "max_leverage": 1.5, "trend_filter": true,
             "band": 0.10, "repair": 0.25},
   "crypto": {"enabled": true, "budget": 10000},
-  "ai": {"enabled": true, "budget": 10000, "since": "2026-12-02T00:00:00+00:00",
+  "ai": {"enabled": true, "budget": 10000, "analyst": "rules", "since": "2026-12-02T00:00:00+00:00",
          "stop_loss": 0.08, "take_profit": 0.16, "max_hold_days": 30, "risk_per_trade": 0.01,
          "max_position": 0.20, "max_exposure": 0.60, "max_positions": 4, "min_confidence": 0.60,
          "daily_loss_limit": 0.03, "max_drawdown_halt": 0.25,

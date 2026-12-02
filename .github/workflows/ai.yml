@@ -1,6 +1,7 @@
 name: ai
 # The AI crypto desk (alphaforge/ai_agent.py) on the Alpaca paper account. Hourly, every day (crypto trades 24/7):
-# stop-losses, take-profits and approvals every run; Claude's analysis once a day after ai.analyze_hour_utc.
+# stop-losses, take-profits and approvals every run; the analysis once a day after ai.analyze_hour_utc.
+# The analyst is free trend rules by default; "analyst": "claude" in live.json uses Claude (needs ANTHROPIC_API_KEY, paid).
 # A buy the risk engine rates high-risk fails the run with an alert (GitHub emails the owner) and waits:
 # approve it here with Run workflow > approve: <id> (or "all"), or reject it.
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       analyze:
-        description: "Run Claude's analysis now"
+        description: "Run the analysis now"
         type: boolean
         default: false
       approve:

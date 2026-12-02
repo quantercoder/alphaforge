@@ -256,7 +256,7 @@ AI = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlphaForge AI Desk</title>
-<meta name="description" content="AlphaForge AI crypto desk: Claude writes the trade thesis, a fixed risk engine sizes and limits it, the Alpaca paper account executes.">
+<meta name="description" content="AlphaForge AI crypto desk: an analyst writes the trade thesis, a fixed risk engine sizes and limits it, the Alpaca paper account executes.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon-crypto.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -276,7 +276,7 @@ AI = '''<!doctype html>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html" aria-current="page">AI Desk</a>
   </nav>
-  <div class="labhead"><b>AI Desk</b> <span class="mut">Claude thesis → risk engine → Alpaca paper</span></div>
+  <div class="labhead"><b>AI Desk</b> <span class="mut">analyst thesis → risk engine → Alpaca paper</span></div>
   <div class="clock">
     <span><span class="tag d">PAPER</span> no real money</span>
     <span>Updated <b id="built">loading</b></span>
@@ -288,11 +288,11 @@ AI = '''<!doctype html>
   <section class="p" id="aipen"><h2><span>Waiting for your approval</span><small>high-risk buys</small></h2><div class="body" id="penb"></div></section>
   <section class="p" id="aipos"><h2><span>Open positions <span class="tag d">DATA</span></span><small>stops and targets checked hourly</small></h2><div class="body" id="posb"></div></section>
   <section class="p" id="ainav"><h2><span>AI pot vs BTC buy &amp; hold <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>
-  <section class="p" id="aiths"><h2><span>Claude's latest theses <span class="tag m">MODEL</span></span><small id="thsub"></small></h2><div class="body" id="thb"></div></section>
+  <section class="p" id="aiths"><h2><span>Analyst's latest theses <span class="tag m">MODEL</span></span><small id="thsub"></small></h2><div class="body" id="thb"></div></section>
   <section class="p" id="airul"><h2><span>Your controls</span><small>live.json → "ai"</small></h2><div class="body" id="rulb"></div></section>
   <section class="p" id="ailog"><h2><span>Decision log</span><small>every buy, sell, approval and rejection</small></h2><div class="body" id="logb"></div></section>
 </main>
-<p class="foot">Paper trading only. Claude's theses are not a demonstrated edge (see pre-registered test 10), and nothing here is investment advice.
+<p class="foot">Paper trading only. The analyst's theses are not a demonstrated edge (see pre-registered test 10), and nothing here is investment advice.
   <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/PREREGISTRATION_10.md">Test 10</a> ·
   <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/LIVE_TRADING.md#ai-crypto-desk">How it works</a> ·
   Charts by <a href="https://www.tradingview.com/lightweight-charts/">TradingView Lightweight Charts</a></p>

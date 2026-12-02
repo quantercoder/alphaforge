@@ -141,14 +141,22 @@ A third pot on the same paper account, separate from the two sleeves: **$10,000*
 
 ```
 Alpaca crypto bars (120 days) --> features per coin (returns, 30-day vol, vs 20/50-day average, RSI, range)
-   --> Claude (claude-opus-5-5): action, confidence, risk level, thesis, reasoning, invalidation per coin
+   --> analyst: action, confidence, risk level, thesis, reasoning, invalidation per coin
+         "rules" (default, free): fixed trend rules, rule_analyst()
+         "claude" (optional, paid): Claude via the API, needs an ANTHROPIC_API_KEY secret
    --> risk engine (fixed rules below; the only thing that can trade)
          low risk  --> market order on Alpaca paper (client id "ai-...")
          high risk --> approval queue (alert + email), you approve or reject in Actions
    --> every hour: stop-loss, take-profit, max hold, daily loss limit, drawdown halt
 ```
 
-**Claude never sizes or places an order.** It sees only the numbers above, with no news, and returns structured JSON. Claude's analysis runs once a day, on the first run after 14:00 UTC, or on demand (Run workflow > analyze). If the API fails or declines, the desk makes no new buys that day; exits keep running. The request uses server-side refusal fallbacks (`fallbacks: "default"`). Cost is logged on the page: one call a day is a few cents to about $0.20.
+**The analyst never sizes or places an order.** It runs once a day, on the first run after 14:00 UTC, or on demand (Run workflow > analyze). By default it is a free set of trend rules:
+- **buy:** above the 20- and 50-day averages, up over 30 days, and RSI under 70 (so it doesn't chase a spike).
+- **exit:** a held coin falls below its 20-day average and is down on the week.
+- **confidence:** starts at 0.60 and rises 0.05 for each extra confirmation: up over 7 days, up over 90 days, rising volume.
+- **risk level:** high when 30-day volatility is above 90%, RSI is above 75, or the coin has doubled off its 90-day low.
+
+Each coin gets a written thesis, reasoning and invalidation level, at no cost. To use Claude instead, set `"analyst": "claude"` and add an `ANTHROPIC_API_KEY` repository secret. That costs a few cents to about $0.20 a day; it sees the same numbers and returns the same JSON, with server-side refusal fallbacks. If Claude's API fails, the desk makes no new buys that day; exits keep running.
 
 **The rules** (`live.json` > `"ai"`, defaults in `AI_DEFAULTS`):
 
@@ -163,7 +171,7 @@ Alpaca crypto bars (120 days) --> features per coin (returns, 30-day vol, vs 20/
 | `daily_loss_limit` | 3% | pot down 3% on the UTC day: no new buys until the next day |
 | `max_drawdown_halt` | 25% | pot 25% below its peak: sell everything, write `state/KILL_AI` |
 | `cooldown_days` | 3 | no re-entry in a coin for 3 days after its stop-loss |
-| `approve_vol` / `approve_exposure` | 100% / 40% | a buy needs your approval if the coin's 30-day vol is above 100%, if the buy takes the pot above 40% invested, or if Claude rates it `high` risk |
+| `approve_vol` / `approve_exposure` | 100% / 40% | a buy needs your approval if the coin's 30-day vol is above 100%, if the buy takes the pot above 40% invested, or if the analyst rates it `high` risk |
 
 Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.5 to 3.5% a day. An 8% stop is about 2.5 to 3 daily moves away, so ordinary noise doesn't trigger it. Tighter stops get hit by noise; wider ones make each loss larger than the sizing assumes.
 
@@ -176,7 +184,7 @@ Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.
 **Limits of the design.**
 - Alpaca has no stop or bracket orders for crypto, so stops are market sells at the next hourly check. A fast move can fill well past the stop, and GitHub can delay scheduled runs.
 - The pot's cash is bookkeeping inside one account; Alpaca doesn't ring-fence it.
-- Claude's theses are not a demonstrated edge. Test 10 ([PREREGISTRATION_10.md](PREREGISTRATION_10.md)) decides that, and every earlier test in this project found none.
+- The analyst's theses are not a demonstrated edge. Test 10 ([PREREGISTRATION_10.md](PREREGISTRATION_10.md)) decides that, and every earlier test in this project found none.
 
 ## Stopping it
 

@@ -80,13 +80,15 @@ Since November 2026 the equity sleeve runs **option A**, the only strategy that 
 
 ## AI Desk
 
-`ai.html`, the fifth page: a $10,000 paper crypto pot traded by an AI analyst under fixed risk rules. Once a day Claude (`claude-opus-5-5`) reads 120 days of prices for 12 coins. For each coin it writes a thesis, a confidence, a risk level and the condition that would prove it wrong. A deterministic risk engine does everything else:
-- sizes the trade at 1% risk to an 8% stop, scaled by confidence;
+`ai.html`, the fifth page: a $10,000 paper crypto pot with an analyst and fixed risk rules. Once a day the analyst reads 120 days of prices for 12 coins. For each coin it writes a thesis, a confidence, a risk level and the condition that would prove it wrong. The analyst is free trend rules by default; Claude is optional and paid.
+
+A deterministic risk engine does everything else:
+- sizes each trade at 1% risk to an 8% stop, scaled by confidence;
 - caps exposure at 20% per coin and 60% in total;
 - sells at the stop, at a 16% take-profit or after 30 days, checked hourly;
-- blocks new buys after a 3% down day and halts at a 25% drawdown.
+- blocks new buys after a 3% down day, and halts at a 25% drawdown.
 
-High-risk buys wait for your approval in GitHub Actions. Rules in `live.json` > `"ai"`, details in [LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-crypto-desk), and the evaluation is pre-registered as test 10 ([PREREGISTRATION_10.md](docs/PREREGISTRATION_10.md)). It needs an `ANTHROPIC_API_KEY` repository secret.
+High-risk buys wait for your approval in GitHub Actions. The rules are in `live.json` under `"ai"`, details in [LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-crypto-desk), and the evaluation is pre-registered as test 10 ([PREREGISTRATION_10.md](docs/PREREGISTRATION_10.md)).
 
 ## Lab
 
