@@ -289,6 +289,7 @@ AI = '''<!doctype html>
 </header>
 <div class="strip" id="lstrip" aria-label="Key readings"></div>
 <main class="lab ai">
+  <section class="p" id="aiacc"><h2><span>Your Alpaca paper account <span class="tag d">DATA</span></span><small id="accsub"></small></h2><div class="body" id="accb"></div></section>
   <section class="p" id="aipen"><h2><span>Waiting for your approval</span><small>high-risk buys</small></h2><div class="body" id="penb"></div></section>
   <section class="p" id="aipos"><h2><span>Open positions <span class="tag d">DATA</span></span><small>stops and targets checked hourly</small></h2><div class="body" id="posb"></div></section>
   <section class="p" id="ainav"><h2><span>AI pot vs BTC buy &amp; hold <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>

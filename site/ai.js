@@ -38,6 +38,25 @@ function renderStrip() {
   $("lstrip").innerHTML = tiles.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="v">${v}</div></div>`).join("");
 }
 
+function renderAlpaca() {
+  const X = A.alpaca;
+  if (!X) { $("accb").innerHTML = note("The account view appears after the desk's next run."); return; }
+  $("accsub").textContent = `straight from Alpaca · ${when(X.asof)}`;
+  const top = [["Account equity", usd(X.equity)], ["Cash", usd(X.cash)], ["Buying power", usd(X.buying_power)],
+    ["Today", `<span class="${cls(X.day_pl)}">${num(X.day_pl) ? (X.day_pl > 0 ? "+" : "") + usd(X.day_pl).replace("$-", "-$") : "–"}</span>`]];
+  $("accb").innerHTML = `<div class="strip in">${top.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="v">${v}</div></div>`).join("")}</div>`
+    + (X.positions.length ? table(["Symbol", "Type", "Belongs to", "Qty", "Avg cost", "Last", "Value", "P&L", "P&L %", "Today"], X.positions.map((p) =>
+      `<tr><td class="s">${esc(p.symbol)}</td><td class="mut">${p.cls === "crypto" ? "crypto" : "stock"}</td><td class="l">${esc(p.owner)}</td>
+       <td>${fmt(p.qty, p.cls === "crypto" ? 4 : 0)}</td><td>${px(p.avg)}</td><td>${px(p.last)}</td><td>${usd(p.mv)}</td>
+       <td class="${cls(p.upl)}">${usd(p.upl)}</td><td class="${cls(p.upl_pct)}">${pct(p.upl_pct)}</td><td class="${cls(p.day_pl)}">${usd(p.day_pl)}</td></tr>`))
+      : note("No open positions at Alpaca."))
+    + `<div class="sub">Latest Alpaca orders</div>`
+    + table(["Time", "Symbol", "Qty", "Filled", "Price", "Status", "From"], X.orders.map((o) =>
+      `<tr><td class="mut">${when(o.time)}</td><td class="s">${esc(o.symbol)}</td><td>${fmt(o.qty, 4)}</td><td>${fmt(o.filled, 4)}</td>
+       <td>${px(o.price)}</td><td>${esc(o.status)}</td><td class="l">${esc(o.owner)}</td></tr>`))
+    + note("This is your real Alpaca paper account (the same one as app.alpaca.markets), all stocks and crypto. The AI desk, the crypto trend sleeve and the stock sleeve each trade their own slice of it.");
+}
+
 function renderPending() {
   const P = A.pending;
   $("penb").innerHTML = P.length ? table(["ID", "Coin", "Size", "Confidence", "Claude risk", "Why it needs you", "Thesis", "Queued"], P.map((p) =>
@@ -118,7 +137,7 @@ async function load() {
 load().then((d) => {
   A = d;
   $("built").textContent = when(A.asof);
-  for (const f of [renderStrip, renderPending, renderPositions, renderTheses, renderLog, renderRules, renderChart]) {
+  for (const f of [renderStrip, renderAlpaca, renderPending, renderPositions, renderTheses, renderLog, renderRules, renderChart]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
 }).catch((e) => { $("lstrip").innerHTML = note("The AI desk hasn't published data yet."); console.error(e); });

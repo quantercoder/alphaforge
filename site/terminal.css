@@ -200,12 +200,12 @@ main.lab.multi { grid-template-areas: "tgt tgt uni" "str str cri" "tst tst cri";
 @media (max-width: 700px) { main.lab.multi { grid-template-areas: "tgt" "uni" "str" "cri" "tst"; } }
 
 /* AI Desk page */
-main.lab.ai { grid-template-areas: "aipen aipen aipen" "aipos aipos ainav" "aiths aiths airul" "ailog ailog ailog"; }
-#aipen { grid-area: aipen; } #aipos { grid-area: aipos; } #ainav { grid-area: ainav; } #aiths { grid-area: aiths; } #airul { grid-area: airul; } #ailog { grid-area: ailog; }
+main.lab.ai { grid-template-areas: "aiacc aiacc aiacc" "aipen aipen aipen" "aipos aipos ainav" "aiths aiths airul" "ailog ailog ailog"; }
+#aiacc { grid-area: aiacc; } #aipen { grid-area: aipen; } #aipos { grid-area: aipos; } #ainav { grid-area: ainav; } #aiths { grid-area: aiths; } #airul { grid-area: airul; } #ailog { grid-area: ailog; }
 .amber { color: var(--amber); }
 .view { padding: 6px 8px; margin: 0; border-bottom: 1px solid var(--rule); }
-@media (max-width: 1150px) { main.lab.ai { grid-template-areas: "aipen aipen" "aipos aipos" "ainav ainav" "aiths aiths" "airul airul" "ailog ailog"; } }
-@media (max-width: 700px) { main.lab.ai { grid-template-areas: "aipen" "aipos" "ainav" "aiths" "airul" "ailog"; } }
+@media (max-width: 1150px) { main.lab.ai { grid-template-areas: "aiacc aiacc" "aipen aipen" "aipos aipos" "ainav ainav" "aiths aiths" "airul airul" "ailog ailog"; } }
+@media (max-width: 700px) { main.lab.ai { grid-template-areas: "aiacc" "aipen" "aipos" "ainav" "aiths" "airul" "ailog"; } }
 
 /* Control page */
 main.lab.control { grid-template-areas: "cauth cauth capr" "cset cset crun" "cset cset ckil" "calr calr calr"; }
@@ -227,3 +227,5 @@ table.ctl td.l { white-space: normal; }
 .toast.hide { display: none; }
 @media (max-width: 1150px) { main.lab.control { grid-template-areas: "cauth cauth" "capr capr" "cset cset" "crun ckil" "calr calr"; } }
 @media (max-width: 700px) { main.lab.control { grid-template-areas: "cauth" "capr" "cset" "crun" "ckil" "calr"; } }
+
+.strip.in { grid-template-columns: repeat(4, minmax(0, 1fr)); }

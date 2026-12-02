@@ -615,6 +615,36 @@ def site_data(desk, px=None, btc=None):
     }
 
 
+def owner(cid):
+    cid = cid or ""
+    return ("AI desk" if cid.startswith("ai-") else "Stocks" if cid.startswith("af-equ") else
+            "Crypto trend" if cid.startswith("af-cry") else "by hand")
+
+
+def alpaca_view(broker, lc):
+    """The real Alpaca paper account as the broker reports it: totals, every position (stocks and crypto)
+    with the part of the system it belongs to, and the latest orders."""
+    acct = broker.account()
+    ai = (ledger(broker, lc) or {"qty": {}})["qty"]
+    pos = []
+    for s, p in sorted(broker.positions().items(), key=lambda kv: -(kv[1].get("mv") or 0)):
+        mine = ai.get(s, 0.0)
+        if p["cls"] == "us_equity":
+            who = "Stocks"
+        elif mine >= 0.99 * p["qty"]:
+            who = "AI desk"
+        elif mine:
+            who = f"Crypto trend + AI desk ({mine / p['qty']:.0%})"
+        else:
+            who = "Crypto trend"
+        pos.append({"symbol": s, "cls": p["cls"], "qty": p["qty"], "avg": p["avg_cost"], "last": p.get("last"),
+                    "mv": p.get("mv"), "upl": p.get("upl"), "upl_pct": p.get("upl_pct"), "day_pl": p.get("day_pl"),
+                    "owner": who})
+    orders = [{**{k: o[k] for k in ("time", "symbol", "qty", "filled", "price", "status")}, "owner": owner(o.get("client_id"))}
+              for o in broker.orders(limit=20)]
+    return {"asof": _iso(), **acct, "positions": pos, "orders": orders}
+
+
 def main():
     ap = argparse.ArgumentParser(description="AlphaForge AI crypto desk")
     ap.add_argument("--config", default="live.json")
@@ -644,8 +674,13 @@ def main():
             btc.append({"date": _iso()[:10], "nav": round(desk.ac["budget"] * px["BTC/USD"] / c.iloc[0], 2)})
     except Exception as e:
         print("btc benchmark unavailable:", e)
+    data = site_data(desk, px, btc)
+    try:
+        data["alpaca"] = alpaca_view(broker, lc)
+    except Exception as e:
+        print("alpaca account view unavailable:", e)
     with open(os.path.join(a.site, "ai.json"), "w") as f:
-        json.dump(site_data(desk, px, btc), f, default=float, separators=(",", ":"))
+        json.dump(data, f, default=float, separators=(",", ":"))
     print(json.dumps({k: desk.book.get(k) for k in ("nav", "exposure", "drawdown", "halted", "note")}, default=float))
     if alerts:
         with open(a.alerts, "a") as f:
