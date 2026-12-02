@@ -492,10 +492,13 @@ def main(state_dir=os.path.join(ROOT, "state"), site_dir=os.path.join(ROOT, "sit
     eqcsv = os.path.join(state_dir, "equity.csv")
     if os.path.exists(eqcsv):
         nav = float(pd.read_csv(eqcsv).iloc[-1]["equity"])
-    prets = pclose.pct_change(fill_method=None)
+    # the book can hold SPY (index mode), which isn't in the stock universe's price table
+    pc = pclose if "SPY" in pclose else pclose.join(c["SPY"], how="left")
+    prets = pc.pct_change(fill_method=None)
     risk = None
     if w is not None:
         w = w[[s for s in w.index if s in prets.columns]]
+    if w is not None and len(w):
         risk = var_block(w, prets, c["SPY"].pct_change(), nav)
         risk["asof"] = wdate
 
