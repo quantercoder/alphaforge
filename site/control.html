@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaForge Control</title>
+<meta name="description" content="AlphaForge control room: risk settings per part, approvals, runs and the kill switch.">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css?v=275f300ee8">
+</head>
+<body>
+<header class="top">
+  <nav class="pages" aria-label="Pages">
+    <a href="index.html">Equities</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="research.html">Lab</a>
+    <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
+    <a href="control.html" aria-current="page">Control</a>
+  </nav>
+  <div class="labhead"><b>Control</b> <span class="mut">settings · approvals · runs · kill switch</span></div>
+  <div class="clock"><span><span class="tag d">PAPER</span> no real money</span><span>NY <b id="ny">--:--:--</b></span></div>
+</header>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<main class="lab control">
+  <section class="p" id="cauth"><h2><span>Connection</span><small>your GitHub token, kept in this browser</small></h2><div class="body" id="authb"></div></section>
+  <section class="p" id="capr"><h2><span>Waiting for your approval</span><small>high-risk buys and held rebalances</small></h2><div class="body" id="aprb"></div></section>
+  <section class="p" id="cset"><h2><span>Risk settings</span><small>live.json, checked against safe ranges on every run</small></h2>
+    <div class="form" id="settabs"></div><div class="body" id="setb"></div></section>
+  <section class="p" id="crun"><h2><span>Run now</span><small>GitHub Actions</small></h2><div class="body" id="runb"></div></section>
+  <section class="p" id="ckil"><h2><span>Kill switch</span><small>stop a part, sell its holdings</small></h2><div class="body" id="killb"></div></section>
+  <section class="p" id="calr"><h2><span>Alerts and notifications</span></h2><div class="body" id="alrb"></div></section>
+</main>
+<p class="foot">Paper account. The page never changes the broker or turns on real money; those stay in the code and repository settings.
+  <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/LIVE_TRADING.md#control-page">How it works</a></p>
+<script src="control.js?v=dde78362c2"></script>
+</body>
+</html>

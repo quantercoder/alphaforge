@@ -206,3 +206,24 @@ main.lab.ai { grid-template-areas: "aipen aipen aipen" "aipos aipos ainav" "aith
 .view { padding: 6px 8px; margin: 0; border-bottom: 1px solid var(--rule); }
 @media (max-width: 1150px) { main.lab.ai { grid-template-areas: "aipen aipen" "aipos aipos" "ainav ainav" "aiths aiths" "airul airul" "ailog ailog"; } }
 @media (max-width: 700px) { main.lab.ai { grid-template-areas: "aipen" "aipos" "ainav" "aiths" "airul" "ailog"; } }
+
+/* Control page */
+main.lab.control { grid-template-areas: "cauth cauth capr" "cset cset crun" "cset cset ckil" "calr calr calr"; }
+#cauth { grid-area: cauth; } #capr { grid-area: capr; } #cset { grid-area: cset; } #crun { grid-area: crun; } #ckil { grid-area: ckil; } #calr { grid-area: calr; }
+.btn { border: 1px solid var(--rule); padding: 2px 10px; margin: 2px; color: var(--ink); }
+.btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+.btn.on { border-color: var(--amber); color: var(--amber); }
+.btn.kill { border-color: var(--down); color: var(--down); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+.form label { display: flex; gap: 6px; align-items: center; }
+.control input[type=number], .control input[type=password], .control select { font: inherit; background: var(--bg, #000); color: var(--ink); border: 1px solid var(--rule); padding: 2px 6px; }
+.control input[type=number] { width: 7em; text-align: right; }
+.control input[type=password] { width: 26em; max-width: 70vw; }
+.control input[type=checkbox] { accent-color: var(--amber); width: 16px; height: 16px; }
+table.ctl td { vertical-align: top; padding-top: 6px; padding-bottom: 6px; }
+table.ctl td.l { white-space: normal; }
+.toast { position: fixed; right: 12px; bottom: 12px; z-index: 50; max-width: 520px; padding: 8px 12px; background: var(--bg, #000); border: 1px solid currentColor; }
+.toast.hide { display: none; }
+@media (max-width: 1150px) { main.lab.control { grid-template-areas: "cauth cauth" "capr capr" "cset cset" "crun ckil" "calr calr"; } }
+@media (max-width: 700px) { main.lab.control { grid-template-areas: "cauth" "capr" "cset" "crun" "ckil" "calr"; } }

@@ -68,6 +68,10 @@ def load_config(path):
     c = {**CRYPTO_DEFAULTS, **cfg.get("crypto", {})}
     c["strategy"] = {**CRYPTO_DEFAULTS["strategy"], **cfg.get("crypto", {}).get("strategy", {})}
     cfg["crypto"] = c
+    from .controls import validate
+    bad = validate(cfg)
+    if bad:  # a setting from the Control page (or a hand edit) outside its safe range: trade nothing
+        raise ValueError("live.json has settings outside their allowed ranges: " + "; ".join(bad))
     return cfg
 
 

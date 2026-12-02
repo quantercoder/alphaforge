@@ -43,7 +43,7 @@ function renderPending() {
   $("penb").innerHTML = P.length ? table(["ID", "Coin", "Size", "Confidence", "Claude risk", "Why it needs you", "Thesis", "Queued"], P.map((p) =>
     `<tr><td class="s"><b>${esc(p.id)}</b></td><td class="s">${esc(p.symbol)}</td><td>${usd(p.notional)}</td><td>${fmt(p.confidence)}</td>
      <td>${esc(p.risk_level)}</td><td class="l wrap amber">${p.flags.map(esc).join("<br>")}</td><td class="l wrap">${esc(p.thesis)}</td><td class="mut">${when(p.created)}</td></tr>`))
-    + note(`To approve: <a href="${ACTIONS}">Actions → ai → Run workflow</a>, put the ID (or <b>all</b>) in <i>approve</i>, or in <i>reject</i> to drop it. The risk engine re-checks the buy at the price and limits of that moment. Unapproved buys expire after ${A.rules.pending_hours} hours.`)
+    + note(`To approve or reject: the <a href="control.html">Control</a> page (one click), or <a href="${ACTIONS}">Actions → ai → Run workflow</a> with the ID (or <b>all</b>) in <i>approve</i> or <i>reject</i>. The risk engine re-checks the buy at the price and limits of that moment. Unapproved buys expire after ${A.rules.pending_hours} hours.`)
     : note(`Nothing waiting. A buy waits here when the analyst rates it high risk, the coin's 30-day volatility is above ${pct(A.rules.approve_vol, 0, false)}, or the buy would take the pot above ${pct(A.rules.approve_exposure, 0, false)} invested. Everything else inside the limits trades on its own.`);
 }
 
@@ -85,7 +85,7 @@ function renderRules() {
     ["Drawdown halt", `${pct(R.max_drawdown_halt, 0, false)} below peak: sell all, halt`], ["Cooldown", `${R.cooldown_days} days after a stop-loss`],
   ];
   $("rulb").innerHTML = table(["Rule", "Setting"], rows.map(([a, b]) => `<tr><td class="l">${a}</td><td class="l">${b}</td></tr>`))
-    + note(`Change any of these in <code>live.json</code> under <code>"ai"</code>. Size = pot × risk per trade ÷ stop-loss × confidence, then capped per coin, by the invested limit and by cash. Stops are checked every hour (Alpaca has no stop orders for crypto), so a fast move can fill past the stop.`);
+    + note(`Change any of these on the <a href="control.html">Control</a> page (or in <code>live.json</code> under <code>"ai"</code>). Size = pot × risk per trade ÷ stop-loss × confidence, then capped per coin, by the invested limit and by cash. Stops are checked every hour (Alpaca has no stop orders for crypto), so a fast move can fill past the stop.`);
 }
 
 function renderChart() {

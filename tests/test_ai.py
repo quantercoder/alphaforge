@@ -116,3 +116,14 @@ def test_rule_analyst(env):
     desk = ai_agent.Desk(lc, broker, state)
     desk.run(analyze=True)  # no client, no key needed
     assert desk.book["last_analysis"] and desk.book["costs"]["calls"] == 0
+
+
+def test_control_ranges_block_bad_settings(tmp_path):
+    from alphaforge.controls import validate
+    from alphaforge.live import load_config
+    assert validate(load_config("live.json")) == []
+    p = tmp_path / "live.json"
+    p.write_text(json.dumps({"ai": {"stop_loss": 0.9}}))
+    with pytest.raises(ValueError, match="ai.stop_loss"):
+        load_config(str(p))
+    assert len(validate({"ai": {"analyst": "x", "max_positions": 2.5}, "index": {"enabled": "yes"}})) == 3
