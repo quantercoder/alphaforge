@@ -79,6 +79,13 @@ jobs:
         with:
           path: site
       - id: deploy
+        continue-on-error: true   # GitHub sometimes can't find the artifact it just stored; retry once
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying the deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Fail on alerts (GitHub emails the repository owner)
