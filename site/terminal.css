@@ -198,3 +198,11 @@ main.lab.multi { grid-template-areas: "tgt tgt uni" "str str cri" "tst tst cri";
 .slider input { flex: 1; min-width: 180px; accent-color: var(--amber); }
 @media (max-width: 1150px) { main.lab.multi { grid-template-areas: "tgt tgt" "uni uni" "str str" "cri cri" "tst tst"; } }
 @media (max-width: 700px) { main.lab.multi { grid-template-areas: "tgt" "uni" "str" "cri" "tst"; } }
+
+/* AI Desk page */
+main.lab.ai { grid-template-areas: "aipen aipen aipen" "aipos aipos ainav" "aiths aiths airul" "ailog ailog ailog"; }
+#aipen { grid-area: aipen; } #aipos { grid-area: aipos; } #ainav { grid-area: ainav; } #aiths { grid-area: aiths; } #airul { grid-area: airul; } #ailog { grid-area: ailog; }
+.amber { color: var(--amber); }
+.view { padding: 6px 8px; margin: 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 1150px) { main.lab.ai { grid-template-areas: "aipen aipen" "aipos aipos" "ainav ainav" "aiths aiths" "airul airul" "ailog ailog"; } }
+@media (max-width: 700px) { main.lab.ai { grid-template-areas: "aipen" "aipos" "ainav" "aiths" "airul" "ailog"; } }

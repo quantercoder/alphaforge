@@ -77,6 +77,17 @@ Since November 2026 the equity sleeve runs **option A**, the only strategy that 
 
 `multiasset.html`, the fourth page: 16 ETFs across US and international stocks, government bonds, credit, real assets and currencies; seven professional strategies (trend following, risk parity, dual momentum, 60/40, the permanent portfolio, equal weight, the S&P 500) with their returns in five stock-market crises; and a **return-target simulator**: pick a target return a year and see, for each portfolio, the leverage it took historically, the worst drawdown and worst year that came with it, and the odds of being down after 1, 3 and 5 years ([MATH.md §19](docs/MATH.md#19-multi-asset-strategies-and-return-targets)). Test 9 ([RESEARCH_9.md](docs/RESEARCH_9.md)): trend following diversifies (correlation 0.38 with the S&P) and halved the worst drawdown in a 50/50 mix, but failed its risk-adjusted and crisis rules, so it doesn't trade. No stock, bond or diversified mix reached 20% a year at any leverage up to 3×.
 
+
+## AI Desk
+
+`ai.html`, the fifth page: a $10,000 paper crypto pot traded by an AI analyst under fixed risk rules. Once a day Claude (`claude-opus-5-5`) reads 120 days of prices for 12 coins. For each coin it writes a thesis, a confidence, a risk level and the condition that would prove it wrong. A deterministic risk engine does everything else:
+- sizes the trade at 1% risk to an 8% stop, scaled by confidence;
+- caps exposure at 20% per coin and 60% in total;
+- sells at the stop, at a 16% take-profit or after 30 days, checked hourly;
+- blocks new buys after a 3% down day and halts at a 25% drawdown.
+
+High-risk buys wait for your approval in GitHub Actions. Rules in `live.json` > `"ai"`, details in [LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-crypto-desk), and the evaluation is pre-registered as test 10 ([PREREGISTRATION_10.md](docs/PREREGISTRATION_10.md)). It needs an `ANTHROPIC_API_KEY` repository secret.
+
 ## Lab
 
 `research.html`, the third page: an institutional-style research view built only from free data, every number tagged **DATA** (measured) or **MODEL** (estimated), nothing traded ([MATH.md §18](docs/MATH.md#18-the-lab)).

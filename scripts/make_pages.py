@@ -39,6 +39,7 @@ TEMPLATE = '''<!doctype html>
     <a href="crypto.html"{cr_cur}>Crypto</a>
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
   </nav>
   <form class="cmd" id="cmdform" autocomplete="off" role="search">
     <label for="cmd">CMD</label>
@@ -165,6 +166,7 @@ LAB = '''<!doctype html>
     <a href="crypto.html">Crypto</a>
     <a href="research.html" aria-current="page">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
   </nav>
   <div class="labhead"><b>Research Lab</b> <span class="mut">regime · forecasts · risk · strategies · portfolio</span></div>
   <div class="clock">
@@ -221,6 +223,7 @@ MULTI = '''<!doctype html>
     <a href="crypto.html">Crypto</a>
     <a href="research.html">Lab</a>
     <a href="multiasset.html" aria-current="page">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
   </nav>
   <div class="labhead"><b>Multi-Asset</b> <span class="mut">16 ETFs · 7 strategies · crises · return targets</span></div>
   <div class="clock">
@@ -247,6 +250,57 @@ MULTI = '''<!doctype html>
 </html>
 '''
 
+AI = '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaForge AI Desk</title>
+<meta name="description" content="AlphaForge AI crypto desk: Claude writes the trade thesis, a fixed risk engine sizes and limits it, the Alpaca paper account executes.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon-crypto.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon-crypto.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css?v={css_v}">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <nav class="pages" aria-label="Pages">
+    <a href="index.html">Equities</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="research.html">Lab</a>
+    <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html" aria-current="page">AI Desk</a>
+  </nav>
+  <div class="labhead"><b>AI Desk</b> <span class="mut">Claude thesis → risk engine → Alpaca paper</span></div>
+  <div class="clock">
+    <span><span class="tag d">PAPER</span> no real money</span>
+    <span>Updated <b id="built">loading</b></span>
+    <span>NY <b id="ny">--:--:--</b></span>
+  </div>
+</header>
+<div class="strip" id="lstrip" aria-label="Key readings"></div>
+<main class="lab ai">
+  <section class="p" id="aipen"><h2><span>Waiting for your approval</span><small>high-risk buys</small></h2><div class="body" id="penb"></div></section>
+  <section class="p" id="aipos"><h2><span>Open positions <span class="tag d">DATA</span></span><small>stops and targets checked hourly</small></h2><div class="body" id="posb"></div></section>
+  <section class="p" id="ainav"><h2><span>AI pot vs BTC buy &amp; hold <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>
+  <section class="p" id="aiths"><h2><span>Claude's latest theses <span class="tag m">MODEL</span></span><small id="thsub"></small></h2><div class="body" id="thb"></div></section>
+  <section class="p" id="airul"><h2><span>Your controls</span><small>live.json → "ai"</small></h2><div class="body" id="rulb"></div></section>
+  <section class="p" id="ailog"><h2><span>Decision log</span><small>every buy, sell, approval and rejection</small></h2><div class="body" id="logb"></div></section>
+</main>
+<p class="foot">Paper trading only. Claude's theses are not a demonstrated edge (see pre-registered test 10), and nothing here is investment advice.
+  <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/PREREGISTRATION_10.md">Test 10</a> ·
+  <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/LIVE_TRADING.md#ai-crypto-desk">How it works</a> ·
+  Charts by <a href="https://www.tradingview.com/lightweight-charts/">TradingView Lightweight Charts</a></p>
+<script src="ai.js?v={ai_v}"></script>
+</body>
+</html>
+'''
+
 for fname, v in PAGES.items():
     with open(os.path.join(SITE, fname), "w", encoding="utf-8", newline="\n") as f:
         f.write(TEMPLATE.format(**v, css_v=ver("terminal.css"), js_v=ver("terminal.js")))
@@ -256,4 +310,7 @@ if os.path.exists(os.path.join(SITE, "multiasset.js")):
 if os.path.exists(os.path.join(SITE, "lab.js")):
     with open(os.path.join(SITE, "research.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(LAB.format(css_v=ver("terminal.css"), lab_v=ver("lab.js")))
+if os.path.exists(os.path.join(SITE, "ai.js")):
+    with open(os.path.join(SITE, "ai.html"), "w", encoding="utf-8", newline=chr(10)) as f:
+        f.write(AI.format(css_v=ver("terminal.css"), ai_v=ver("ai.js")))
 print("pages written")

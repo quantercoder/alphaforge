@@ -1,0 +1,126 @@
+"use strict";
+// AlphaForge AI Desk: renders ai.json. Claude writes theses; the risk engine decides; Alpaca paper executes.
+// The desk commits ai.json hourly, so read the repository's copy first (fresh without a redeploy).
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (v) => typeof v === "number" && isFinite(v);
+const fmt = (v, d = 2) => !num(v) ? "–" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const px = (v) => !num(v) ? "–" : fmt(v, v >= 100 ? 2 : v >= 1 ? 4 : 6);
+const usd = (v) => !num(v) ? "–" : "$" + fmt(v, 0);
+const pct = (v, d = 1, sign = true) => !num(v) ? "–" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
+const cls = (v) => !num(v) || v === 0 ? "" : v > 0 ? "up" : "dn";
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const table = (head, rows) => rows.length ? `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` : "";
+const note = (t) => `<p class="note">${t}</p>`;
+const when = (t) => t ? esc(t.replace("T", " ").slice(0, 16)) + " UTC" : "–";
+const ACTIONS = "https://github.com/quantercoder/alphaforge/actions/workflows/ai.yml";
+const VERDICT = { executed: "up", "awaiting approval": "amber", rejected: "dn", failed: "dn", expired: "mut", cancelled: "mut", info: "mut" };
+
+let A = null, chart = null;
+
+function tick() {
+  $("ny").textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false });
+}
+
+function renderStrip() {
+  const R = A.rules, b = R.budget, last = A.btc && A.btc.length ? A.btc[A.btc.length - 1].nav : null;
+  const tiles = [
+    ["AI pot", `${usd(A.nav)} <small class="${cls(A.nav - b)}">${pct(A.nav / b - 1)}</small>`],
+    ["BTC buy & hold", last ? `${usd(last)} <small class="${cls(last - b)}">${pct(last / b - 1)}</small>` : "–"],
+    ["Invested", `${usd(A.exposure)} <small class="mut">${pct(A.exposure / A.nav, 0, false)} of ${pct(R.max_exposure, 0, false)} max</small>`],
+    ["Drawdown", `<span class="${A.drawdown < 0 ? "dn" : ""}">${pct(A.drawdown)}</span> <small class="mut">halt ${pct(-R.max_drawdown_halt, 0)}</small>`],
+    ["Status", A.halted ? '<b class="dn">HALTED</b>' : A.pending.length ? `<b class="amber">${A.pending.length} to approve</b>` : '<b class="up">trading</b>'],
+    ["Stop / target", `${pct(-R.stop_loss, 0)} / ${pct(R.take_profit, 0)}`],
+    ["Closed trades", A.closed.n ? `${A.closed.wins}/${A.closed.n} won <small class="${cls(A.closed.avg)}">avg ${pct(A.closed.avg)}</small>` : "none yet"],
+    ["Claude", `${A.costs ? A.costs.calls : 0} calls <small class="mut">≈$${fmt(A.costs ? A.costs.usd : 0)}</small>`],
+  ];
+  $("lstrip").innerHTML = tiles.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="v">${v}</div></div>`).join("");
+}
+
+function renderPending() {
+  const P = A.pending;
+  $("penb").innerHTML = P.length ? table(["ID", "Coin", "Size", "Confidence", "Claude risk", "Why it needs you", "Thesis", "Queued"], P.map((p) =>
+    `<tr><td class="s"><b>${esc(p.id)}</b></td><td class="s">${esc(p.symbol)}</td><td>${usd(p.notional)}</td><td>${fmt(p.confidence)}</td>
+     <td>${esc(p.risk_level)}</td><td class="l wrap amber">${p.flags.map(esc).join("<br>")}</td><td class="l wrap">${esc(p.thesis)}</td><td class="mut">${when(p.created)}</td></tr>`))
+    + note(`To approve: <a href="${ACTIONS}">Actions → ai → Run workflow</a>, put the ID (or <b>all</b>) in <i>approve</i>, or in <i>reject</i> to drop it. The risk engine re-checks the buy at the price and limits of that moment. Unapproved buys expire after ${A.rules.pending_hours} hours.`)
+    : note(`Nothing waiting. A buy waits here when Claude rates it high risk, the coin's 30-day volatility is above ${pct(A.rules.approve_vol, 0, false)}, or the buy would take the pot above ${pct(A.rules.approve_exposure, 0, false)} invested. Everything else inside the limits trades on its own.`);
+}
+
+function renderPositions() {
+  $("posb").innerHTML = A.positions.length ? table(["Coin", "Entry", "Last", "P&L", "Stop", "to stop", "Target", "to target", "Opened", "Thesis"], A.positions.map((p) =>
+    `<tr><td class="s">${esc(p.symbol)}</td><td>${px(p.entry)}</td><td>${px(p.last)}</td><td class="${cls(p.pnl)}">${pct(p.pnl)}</td>
+     <td class="dn">${px(p.stop)}</td><td>${pct(p.to_stop)}</td><td class="up">${px(p.target)}</td><td>${pct(p.to_target)}</td>
+     <td class="mut">${esc((p.opened || "").slice(0, 10))}${p.approved_by ? ` <small>approved ${esc(p.approved_by)}</small>` : ""}</td>
+     <td class="l wrap">${esc(p.thesis)}${p.invalidation ? `<br><small class="mut">wrong if: ${esc(p.invalidation)}</small>` : ""}</td></tr>`))
+    : note("No open positions: the pot is in cash.");
+}
+
+function renderTheses() {
+  const T = A.theses;
+  $("thsub").textContent = A.last_analysis ? `${A.model} · ${when(A.last_analysis)}` : "";
+  $("thb").innerHTML = (A.note ? note(`<b class="amber">${esc(A.note)}</b>`) : "")
+    + (A.market_view ? `<p class="view">${esc(A.market_view)}</p>` : "")
+    + (T.length ? table(["Coin", "Claude says", "Conf.", "Risk", "Thesis and reasoning", "Wrong if", "Risk engine"], T.map((t) =>
+      `<tr><td class="s">${esc(t.symbol)}</td><td><b>${esc(t.action)}</b></td><td>${fmt(t.confidence)}</td><td>${esc(t.risk_level)}</td>
+       <td class="l wrap">${esc(t.thesis)}<br><small class="mut">${esc(t.reasoning)}</small></td><td class="l wrap mut">${esc(t.invalidation)}</td>
+       <td class="l wrap ${VERDICT[t.verdict] || ""}">${t.verdict === "info" ? "–" : esc(t.verdict)}${t.notional ? ` ${usd(t.notional)}` : ""}${t.risk_notes && t.risk_notes.length ? `<br><small>${t.risk_notes.map(esc).join("; ")}</small>` : ""}</td></tr>`))
+      : note("No analysis yet."));
+}
+
+function renderLog() {
+  $("logb").innerHTML = table(["Time", "Coin", "Action", "Result", "Reason", "Price", "Size / P&L"], A.decisions.map((d) =>
+    `<tr><td class="mut">${when(d.time)}</td><td class="s">${esc(d.symbol)}</td><td>${esc(d.action)}</td><td class="${VERDICT[d.status] || ""}">${esc(d.status)}</td>
+     <td class="l wrap">${esc(d.reason)}</td><td>${px(d.price)}</td><td class="${cls(d.pnl)}">${num(d.pnl) ? pct(d.pnl) : usd(d.notional)}</td></tr>`))
+    || note("No decisions yet.");
+}
+
+function renderRules() {
+  const R = A.rules;
+  const rows = [
+    ["Budget", usd(R.budget)], ["Stop-loss", `${pct(R.stop_loss, 0, false)} below entry`], ["Take-profit", `${pct(R.take_profit, 0, false)} above entry`],
+    ["Max hold", `${R.max_hold_days} days`], ["Risk per trade", `${pct(R.risk_per_trade, 1, false)} of the pot at the stop`],
+    ["Max per coin", pct(R.max_position, 0, false)], ["Max invested", pct(R.max_exposure, 0, false)], ["Max positions", R.max_positions],
+    ["Min confidence", fmt(R.min_confidence)], ["Daily loss limit", `${pct(R.daily_loss_limit, 0, false)}: no new buys that day`],
+    ["Drawdown halt", `${pct(R.max_drawdown_halt, 0, false)} below peak: sell all, halt`], ["Cooldown", `${R.cooldown_days} days after a stop-loss`],
+  ];
+  $("rulb").innerHTML = table(["Rule", "Setting"], rows.map(([a, b]) => `<tr><td class="l">${a}</td><td class="l">${b}</td></tr>`))
+    + note(`Change any of these in <code>live.json</code> under <code>"ai"</code>. Size = pot × risk per trade ÷ stop-loss × confidence, then capped per coin, by the invested limit and by cash. Stops are checked every hour (Alpaca has no stop orders for crypto), so a fast move can fill past the stop.`);
+}
+
+function renderChart() {
+  const el = $("navc");
+  if (!window.LightweightCharts || !A.curve.length) { el.innerHTML = note("The curve starts after the first daily close."); return; }
+  chart = LightweightCharts.createChart(el, {
+    layout: { background: { color: "transparent" }, textColor: css("--dim"), fontFamily: "IBM Plex Mono" },
+    grid: { vertLines: { visible: false }, horzLines: { color: css("--rule") } }, rightPriceScale: { borderVisible: false },
+    timeScale: { borderVisible: false }, autoSize: true,
+  });
+  chart.addLineSeries({ color: css("--amber"), lineWidth: 2, title: "AI pot" }).setData(A.curve.map((r) => ({ time: r.date, value: r.nav })));
+  if (A.btc && A.btc.length) {
+    const seen = new Map(A.btc.map((r) => [r.date, r.nav]));
+    chart.addLineSeries({ color: css("--blue"), lineWidth: 1, title: "BTC buy & hold" }).setData([...seen].map(([t, v]) => ({ time: t, value: v })));
+  }
+  chart.timeScale().fitContent();
+}
+
+async function load() {
+  const urls = ["https://raw.githubusercontent.com/quantercoder/alphaforge/main/site/ai.json", "ai.json"];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) return await r.json();
+    } catch (e) { /* next */ }
+  }
+  throw new Error("ai.json unavailable");
+}
+
+load().then((d) => {
+  A = d;
+  $("built").textContent = when(A.asof);
+  for (const f of [renderStrip, renderPending, renderPositions, renderTheses, renderLog, renderRules, renderChart]) {
+    try { f(); } catch (e) { console.error(f.name, e); }
+  }
+}).catch((e) => { $("lstrip").innerHTML = note("The AI desk hasn't published data yet."); console.error(e); });
+tick();
+setInterval(tick, 1000);

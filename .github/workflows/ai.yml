@@ -1,0 +1,74 @@
+name: ai
+# The AI crypto desk (alphaforge/ai_agent.py) on the Alpaca paper account. Hourly, every day (crypto trades 24/7):
+# stop-losses, take-profits and approvals every run; Claude's analysis once a day after ai.analyze_hour_utc.
+# A buy the risk engine rates high-risk fails the run with an alert (GitHub emails the owner) and waits:
+# approve it here with Run workflow > approve: <id> (or "all"), or reject it.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      analyze:
+        description: "Run Claude's analysis now"
+        type: boolean
+        default: false
+      approve:
+        description: "Approve queued buys: ids from the AI Desk page, comma-separated, or all"
+        type: string
+        default: ""
+      reject:
+        description: "Reject queued buys: ids, comma-separated, or all"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Run the desk
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ALPHAFORGE_CONFIRM_LIVE: ${{ vars.ALPHAFORGE_CONFIRM_LIVE }}
+          ALPHAFORGE_KILL: ${{ vars.ALPHAFORGE_KILL }}
+          ALPHAFORGE_AI_APPROVE: ${{ inputs.approve }}
+          ALPHAFORGE_AI_REJECT: ${{ inputs.reject }}
+        run: python -m alphaforge.ai_agent ${{ inputs.analyze && '--analyze' || '' }}
+
+      - name: Commit the desk's state
+        if: always()
+        run: |
+          git config user.name "alphaforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ai || true
+          git add site/ai.json || true
+          git add state/KILL_AI 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "ai: $(date -u +%FT%H:%M)"
+            git pull --rebase -q && git push
+          fi
+
+      - name: Fail on alerts (GitHub emails the repository owner)
+        if: always()
+        run: |
+          if [ -s alerts.txt ]; then
+            echo "::error::AI desk raised alerts"
+            cat alerts.txt
+            exit 1
+          fi

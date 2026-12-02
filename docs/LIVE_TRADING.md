@@ -135,9 +135,52 @@ If any point fails, stay on paper. That decision is yours; this repository will 
 
 **Outside money is a different bar.** Managing other people's money needs a demonstrated edge, not a good-looking backtest. The pre-registered test ([PREREGISTRATION.md](PREREGISTRATION.md), [RESEARCH.md §7](RESEARCH.md#7-pre-registered-edge-test)) found **no demonstrated edge** over holding the same 30 stocks in equal weight. It also can't be completed without survivorship-free data. Taking outside money also brings legal duties (in the US, typically registering as an investment adviser and, for a pooled fund, the fund's own rules). Get qualified legal advice before accepting any.
 
+## AI crypto desk
+
+A third pot on the same paper account, separate from the two sleeves: **$10,000** that an AI analyst trades in 12 coins under fixed risk rules. Code: [`alphaforge/ai_agent.py`](../alphaforge/ai_agent.py). Page: **AI Desk** (`site/ai.html`). Workflow: `.github/workflows/ai.yml`, hourly, every day.
+
+```
+Alpaca crypto bars (120 days) --> features per coin (returns, 30-day vol, vs 20/50-day average, RSI, range)
+   --> Claude (claude-opus-5-5): action, confidence, risk level, thesis, reasoning, invalidation per coin
+   --> risk engine (fixed rules below; the only thing that can trade)
+         low risk  --> market order on Alpaca paper (client id "ai-...")
+         high risk --> approval queue (alert + email), you approve or reject in Actions
+   --> every hour: stop-loss, take-profit, max hold, daily loss limit, drawdown halt
+```
+
+**Claude never sizes or places an order.** It sees only the numbers above, with no news, and returns structured JSON. Claude's analysis runs once a day, on the first run after 14:00 UTC, or on demand (Run workflow > analyze). If the API fails or declines, the desk makes no new buys that day; exits keep running. The request uses server-side refusal fallbacks (`fallbacks: "default"`). Cost is logged on the page: one call a day is a few cents to about $0.20.
+
+**The rules** (`live.json` > `"ai"`, defaults in `AI_DEFAULTS`):
+
+| Rule | Default | What it does |
+|---|---|---|
+| `stop_loss` | 8% | sell when the coin is 8% below entry (checked hourly) |
+| `take_profit` | 16% | sell at +16% (2:1 reward to risk) |
+| `max_hold_days` | 30 | sell a position this old |
+| `risk_per_trade` | 1% | size = pot × 1% ÷ stop × confidence, so a stop-out costs at most ~1% of the pot |
+| `max_position` / `max_exposure` / `max_positions` | 20% / 60% / 4 | caps per coin, in total, and on the number of coins |
+| `min_confidence` | 0.60 | Claude's confidence below this: no trade |
+| `daily_loss_limit` | 3% | pot down 3% on the UTC day: no new buys until the next day |
+| `max_drawdown_halt` | 25% | pot 25% below its peak: sell everything, write `state/KILL_AI` |
+| `cooldown_days` | 3 | no re-entry in a coin for 3 days after its stop-loss |
+| `approve_vol` / `approve_exposure` | 100% / 40% | a buy needs your approval if the coin's 30-day vol is above 100%, if the buy takes the pot above 40% invested, or if Claude rates it `high` risk |
+
+Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.5 to 3.5% a day. An 8% stop is about 2.5 to 3 daily moves away, so ordinary noise doesn't trigger it. Tighter stops get hit by noise; wider ones make each loss larger than the sizing assumes.
+
+**Approving.** A high-risk buy fails that run with an alert, and GitHub emails you. Open **Actions > ai > Run workflow** and enter its ID from the AI Desk page (or `all`) under *approve*, or under *reject*. The risk engine checks it again at that moment's price and limits. Unapproved buys expire after 24 hours.
+
+**Keeping the pots apart.** The pot's holdings are the sum of its own fills, with client ids starting `ai-`, since `ai.since`. Buys are recorded net of Alpaca's 0.25% coin fee. `live.navs` subtracts these from the broker's positions, so the trend sleeve never sees or sells the pot's coins, even in the same coin. The stock sleeve's NAV is the account minus both crypto pots.
+
+**Stopping it.** Set `ALPHAFORGE_KILL` to `ai` (or `1`), or create `state/KILL_AI`. The next hourly run sells the pot and stops. Set `"enabled": false` to switch the desk off entirely. Delete the file to resume.
+
+**Limits of the design.**
+- Alpaca has no stop or bracket orders for crypto, so stops are market sells at the next hourly check. A fast move can fill well past the stop, and GitHub can delay scheduled runs.
+- The pot's cash is bookkeeping inside one account; Alpaca doesn't ring-fence it.
+- Claude's theses are not a demonstrated edge. Test 10 ([PREREGISTRATION_10.md](PREREGISTRATION_10.md)) decides that, and every earlier test in this project found none.
+
 ## Stopping it
 
-- **Now:** set the repository variable `ALPHAFORGE_KILL` to `1` (both sleeves), `equity` or `crypto`, or create `state/KILL` / `state/KILL_CRYPTO`. The next trading run flattens that sleeve and trades nothing more in it.
+- **Now:** set the repository variable `ALPHAFORGE_KILL` to `1` (everything), `equity`, `crypto` or `ai`, or create `state/KILL` / `state/KILL_CRYPTO` / `state/KILL_AI`. The next trading run flattens that sleeve and trades nothing more in it.
 - **Resume:** delete the file (and unset the variable). A drawdown halt always needs a person to do this.
 - **Alpaca directly:** "Close all positions" in the Alpaca dashboard works at any time, independent of this code.
 

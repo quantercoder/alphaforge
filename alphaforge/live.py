@@ -202,18 +202,28 @@ def navs(broker, lc, meta, px_all, start=False):
     equity NAV = account equity - crypto NAV (or minus crypto market value when the crypto sleeve
     is off, so coins held by hand never inflate stock sizing).
     """
+    from . import ai_agent
     pos = broker.positions()
     account = broker.equity(px_all)
+    ai = ai_agent.ledger(broker, lc)  # the AI pot's coins aren't this job's: carve them out
+    if ai:
+        full = pos
+        pos = ai_agent.carve_out(pos, ai["qty"])
+        ai_nav = ai["cash"] + sum(q * (full.get(s, {}).get("last") or float(px_all.get(s, 0.0))) for s, q in ai["qty"].items())
     c_pos = {s: p for s, p in pos.items() if p["cls"] == "crypto"}
     c_mv = sum(_mark(p, s, px_all) for s, p in c_pos.items())
     out = {"account": account, "positions": pos, "crypto_mv": c_mv}
+    if ai:
+        out["ai"] = ai_nav
+        account -= ai_nav  # the stock sleeve is what's left after both crypto pots
     cc = lc["crypto"]
     if cc["enabled"]:
         m = meta.setdefault("crypto", {})
         if start and "start" not in m:
             m["start"], m["mv_at_start"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), c_mv
         if "start" in m:
-            flows = sum(f["qty"] * f["price"] for f in broker.fills(m["start"]) if f["cls"] == "crypto")
+            flows = sum(f["qty"] * f["price"] for f in broker.fills(m["start"])
+                        if f["cls"] == "crypto" and not (f.get("client_id") or "").startswith("ai-"))
             cash = cc["budget"] - m["mv_at_start"] - flows
         else:
             cash = cc["budget"] - c_mv  # not started yet: the budget is what it will trade with
