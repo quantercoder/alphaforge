@@ -8,7 +8,7 @@
  },
  "high_water": 10000.0,
  "day": {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "nav_open": 10000.0
  },
  "note": null,
@@ -16,21 +16,21 @@
  "exposure": 0,
  "drawdown": 0.0,
  "halted": false,
- "last_run": "2026-12-02T20:49:46+00:00",
+ "last_run": "2026-12-03T20:32:59+00:00",
  "vol": {
-  "BTC/USD": 0.4509843984366572,
-  "DOGE/USD": 0.6384125642412032,
-  "DOT/USD": 0.6753330251205794,
-  "LINK/USD": 0.6215702540182724,
-  "LTC/USD": 0.6373864508852233,
-  "SOL/USD": 0.6143077163561469,
-  "AVAX/USD": 0.7602344354704824,
-  "ETH/USD": 0.6386093790487672,
-  "UNI/USD": 0.9834079956301167,
-  "XRP/USD": 0.6011423114919452,
-  "AAVE/USD": 0.7342777804877733,
-  "BCH/USD": 0.5725725521230208
+  "XRP/USD": 0.640543463064999,
+  "AAVE/USD": 0.7443967339806953,
+  "AVAX/USD": 0.7638821694223807,
+  "DOGE/USD": 0.6458386461831646,
+  "LTC/USD": 0.6475106803092082,
+  "SOL/USD": 0.6261377924072924,
+  "BCH/USD": 0.5920333079562925,
+  "BTC/USD": 0.5701803662126884,
+  "DOT/USD": 0.6778032176635502,
+  "ETH/USD": 0.6337919838518877,
+  "LINK/USD": 0.631074043633965,
+  "UNI/USD": 0.9942626557972666
  },
- "last_analysis": "2026-12-02T20:16:52+00:00",
- "market_view": "0 of 12 coins are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
+ "last_analysis": "2026-12-03T20:32:59+00:00",
+ "market_view": "0 of 12 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
 }
