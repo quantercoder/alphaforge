@@ -47,7 +47,7 @@ function render(X, eq, cr) {
   const sum = parts.reduce((s, p) => s + p.value, 0);
   $("partsb").innerHTML = !parts.length ? note("The split appears after the next hourly AI desk run.") : table(["Part", "What it trades", "Value", "Share", ""], parts.map((p) =>
     `<tr><td class="s"><a href="${esc(p.page)}">${esc(p.name)}</a></td><td class="l mut">${esc(WHAT[p.name] || "")}</td><td>${usd(p.value)}</td>
-     <td>${pct(p.value / total, 0, false)}</td><td style="width:22%"><span class="bar" style="width:${Math.max(1, 100 * p.value / total)}%"></span></td></tr>`)
+     <td>${pct(p.value / total, 0, false)}</td><td class="l" style="width:22%"><span class="bar" style="width:${Math.max(1, 100 * p.value / total)}%"></span></td></tr>`)
     .concat([`<tr><td class="s"><b>Total</b></td><td></td><td><b>${usd(sum)}</b></td><td>${Math.abs(sum - total) < 50 ? "= Alpaca" : `Alpaca ${usd(total)}`}</td><td></td></tr>`]))
     || note("The split appears after the next hourly AI desk run.");
 
