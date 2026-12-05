@@ -71,7 +71,7 @@ jobs:
           git add -A state 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "state: $(date -u +%F)"
-            git pull --rebase -q && git push
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
           fi
 
       - name: Simulator data (site/sim.json)

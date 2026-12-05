@@ -157,7 +157,7 @@ This is not a tested edge: the Lab found no stock-picking rule that beat the ind
 
 ## AI crypto desk
 
-A third pot on the same paper account, separate from the two sleeves: **$10,000** that an AI analyst trades in 12 coins under fixed risk rules. Code: [`alphaforge/ai_agent.py`](../alphaforge/ai_agent.py). Page: **AI Desk** (`site/ai.html`). Workflow: `.github/workflows/ai.yml`, hourly, every day.
+A third pot on the same paper account, separate from the two sleeves: **$10,000** that an AI analyst trades in 12 coins under fixed risk rules. Code: [`alphaforge/ai_agent.py`](../alphaforge/ai_agent.py). Page: **AI Desk** (`site/ai.html`). Workflow: `.github/workflows/ai.yml`, hourly, every day. GitHub drops many scheduled runs (in early December 2026 the hourly cron fired about once every 9 hours), so each run starts the next one itself: a `chained` run waits until the coming hh:07, outside the desk's concurrency group so approvals never queue behind it. The cron is a backup that restarts the chain only when no other `ai` run is queued or running. To stop the hourly runs, disable the workflow in Actions (or switch the desks off in `live.json`).
 
 ```
 Alpaca crypto bars (120 days) --> features per coin (returns, 30-day vol, vs 20/50-day average, RSI, range)
@@ -256,6 +256,7 @@ Data: `site/sim.json` (SPY since 2014 with its GARCH volatility, the crypto slee
 - Missing sessions filled from Alpaca use its SIP feed, or IEX on the free plan. An IEX close can differ from the consolidated close by a few cents, and IEX volume is a small share of total volume.
 - The freshness check covers stocks only. Crypto uses complete UTC days from Yahoo, which haven't lagged in practice.
 - History written before the check (October 2026) lacks NAV rows for 9 and 13 October; trades and positions from those days are unaffected.
+- Workflow state commits retry the push three times; append-only logs (`state/*.jsonl`) merge with git's `union` driver (`.gitattributes`), so two runs adding lines at once keep both. One manual order line lost this way on 2 December 2026 was restored from its run's log.
 - The `sim` broker's fills use the close plus fixed slippage, with no partial fills or market impact.
 - The AI stock desk's market-hours window (14:30–20:00 UTC on weekdays) doesn't skip US holidays; an order placed then waits for the next open.
 - `moved` (money handed to the AI pots and manual buys) was backfilled for 2–4 December 2026 from the account split, which includes those pots' small P&L for those days.

@@ -54,7 +54,7 @@ jobs:
           git add state/manual.jsonl || true
           if ! git diff --cached --quiet; then
             git commit -m "manual order: $(date -u +%FT%H:%M)"
-            git pull --rebase -q && git push
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
           fi
 
       - name: Fail if the order was refused (GitHub emails the repository owner)

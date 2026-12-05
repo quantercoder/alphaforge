@@ -1,0 +1,3 @@
+# Append-only logs: when two workflow runs each add lines, keep both instead of failing the push
+state/*.jsonl merge=union
+state/*/*.jsonl merge=union

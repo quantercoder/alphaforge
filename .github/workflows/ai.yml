@@ -1,9 +1,13 @@
 name: ai
-# The AI crypto desk (alphaforge/ai_agent.py) on the Alpaca paper account. Hourly, every day (crypto trades 24/7):
-# stop-losses, take-profits and approvals every run; the analysis once a day after ai.analyze_hour_utc.
+# The AI desks (alphaforge/ai_agent.py) on the Alpaca paper account: crypto (24/7) and stock picks (US market hours).
+# Hourly: stop-losses, take-profits and approvals every run; the analysis once a day after analyze_hour_utc.
 # The analyst is free trend rules by default; "analyst": "claude" in live.json uses Claude (needs ANTHROPIC_API_KEY, paid).
 # A buy the risk engine rates high-risk fails the run with an alert (GitHub emails the owner) and waits:
-# approve it here with Run workflow > approve: <id> (or "all"), or reject it.
+# approve it on the Control page, or here with Run workflow > approve: <id> (or "all"), or reject it.
+#
+# Hourly, reliably: GitHub drops many scheduled runs (in early December 2026 the hourly cron fired about once every
+# 9 hours), so each run starts the next one itself ("chain"): the next run waits until the coming hh:07, then runs.
+# The cron stays as a backup that restarts the chain if it ever breaks. Public repository: Actions minutes are free.
 on:
   schedule:
     - cron: "7 * * * *"
@@ -21,18 +25,37 @@ on:
         description: "Reject queued buys: ids, comma-separated, or all"
         type: string
         default: ""
+      chained:
+        description: "Internal: started by the previous hourly run (waits for hh:07 first)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-
-concurrency:
-  group: ai
-  cancel-in-progress: false
+  actions: write   # to start the next hourly run
 
 jobs:
+  wait:
+    # outside the concurrency group, so an approval from the Control page never waits behind it
+    if: inputs.chained
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Wait for the next hh:07
+        run: |
+          now=$(date -u +%s); next=$(( (now / 3600) * 3600 + 420 ))
+          [ "$next" -le "$now" ] && next=$(( next + 3600 ))
+          echo "sleeping $(( next - now ))s until $(date -u -d @$next +%H:%M) UTC"
+          sleep $(( next - now ))
+
   run:
+    needs: wait
+    if: always() && (needs.wait.result == 'success' || needs.wait.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: ai
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,8 +85,22 @@ jobs:
           git add state/KILL_AI state/KILL_AI_STOCKS 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "ai: $(date -u +%FT%H:%M)"
-            git pull --rebase -q && git push
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
           fi
+
+      - name: Start the next hourly run
+        # the chain continues itself; a scheduled run restarts it only when no other ai run is queued or running
+        if: always() && (inputs.chained || github.event_name == 'schedule')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            busy=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ai.yml -L 20 --json databaseId,status \
+                   -q "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\"))] | length")
+            if [ "$busy" != "0" ]; then echo "a chained run is already waiting: not starting another"; exit 0; fi
+          fi
+          gh workflow run ai.yml -R "$GITHUB_REPOSITORY" --ref main -f chained=true
+          echo "next hourly run started"
 
       - name: Fail on alerts (GitHub emails the repository owner)
         if: always()
