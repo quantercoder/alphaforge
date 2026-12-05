@@ -417,6 +417,17 @@ class Desk:
             self.alerts.append(f"ai: {symbol} {qty:+g} {f['status']}: {f.get('error', '')}")
         return f
 
+    def open_buys(self):
+        """Symbols with an open buy order from this desk at the broker."""
+        if not hasattr(self.broker, "orders"):
+            return set()
+        live = ("new", "accepted", "pending_new", "partially_filled", "accepted_for_bidding", "held")
+        try:
+            return {o["symbol"] for o in self.broker.orders(limit=50) if o["status"] in live and o["qty"] > 0
+                    and (o.get("client_id") or "").startswith(DESKS[self.kind]["prefix"])}
+        except Exception:
+            return set()
+
     def sell_all(self, s, qty, px, tag, why):
         held = self.broker.positions().get(s, {}).get("qty", 0.0)
         q = math.trunc(min(qty, held) * 1e9) / 1e9  # never more than the account holds
@@ -463,7 +474,8 @@ class Desk:
             if s not in self.book["positions"] and s in px:
                 self.book["positions"][s] = {"entry": px[s], "opened": _iso(), "stop": px[s] * (1 - ac["stop_loss"]),
                                              "target": px[s] * (1 + ac["take_profit"]), "thesis": "adopted from the ledger"}
-        for s in [s for s in self.book["positions"] if s not in L["qty"]]:
+        waiting = self.open_buys()  # bought but not filled yet (a stock order placed while the market is closed)
+        for s in [s for s in self.book["positions"] if s not in L["qty"] and s not in waiting]:
             self.book["positions"].pop(s)  # sold outside this run (or by hand)
 
         hw = self.book["high_water"] = max(self.book.get("high_water") or nav, nav)

@@ -189,3 +189,18 @@ def test_stock_desk_is_a_separate_pot(env, monkeypatch):
     desk = ai_agent.Desk(lc, broker, state, kind="ai_stocks")
     desk.run(analyze=True)
     assert len(broker.fills("2026-01-01")) == n and "market closed" in desk.book["note"]
+
+
+def test_unfilled_buy_stays_in_the_book(env, monkeypatch):
+    lc, broker, px, state = env
+    lc = {**lc, "ai_stocks": {"enabled": True, "since": "2026-01-01T00:00:00+00:00", "universe": ["TSLA"]}}
+    monkeypatch.setattr(ai_agent, "latest_prices", lambda b, u: {"TSLA": 411.0})
+    monkeypatch.setattr(ai_agent, "_now", lambda: datetime(2026, 12, 5, 14, 0, tzinfo=timezone.utc))  # Saturday
+    desk = ai_agent.Desk(lc, broker, state, kind="ai_stocks")
+    desk.book["positions"]["TSLA"] = {"entry": 411.0, "opened": "2026-12-05T13:58:43+00:00", "stop": 378.12, "target": 476.76}
+    broker.orders = lambda limit=50: [{"symbol": "TSLA", "qty": 2.0, "status": "accepted", "client_id": "ais-2026-12-05-TSLA-buy"}]
+    desk.run()
+    assert "TSLA" in desk.book["positions"]          # waiting for Monday's open, not "sold"
+    broker.orders = lambda limit=50: []
+    desk.run()
+    assert "TSLA" not in desk.book["positions"]      # no fill and no open order: gone
