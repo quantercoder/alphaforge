@@ -32,29 +32,20 @@
    "thesis": "MA is +1.9% vs its 20-day and +6.9% vs its 50-day average, +5.3% over 30 days, RSI 60. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (623.9)",
    "approved_by": null
+  },
+  "TSLA": {
+   "entry": 411.0,
+   "opened": "2026-12-05T13:58:43+00:00",
+   "stop": 378.12,
+   "target": 476.76,
+   "notional": 874.98,
+   "confidence": 0.7,
+   "thesis": "TSLA is +5.6% vs its 20-day and +7.9% vs its 50-day average, +10.1% over 30 days, RSI 57. Price trend is up on every horizon checked, without an overbought reading.",
+   "invalidation": "a close below the 50-day average (382.3)",
+   "approved_by": "quantercoder"
   }
  },
- "pending": [
-  {
-   "id": "TSLA-2026-12-04",
-   "symbol": "TSLA",
-   "notional": 875.0,
-   "flags": [
-    "30-day volatility 65% above 60%"
-   ],
-   "idea": {
-    "symbol": "TSLA",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "medium",
-    "thesis": "TSLA is +5.6% vs its 20-day and +7.9% vs its 50-day average, +10.1% over 30 days, RSI 57. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 65% a year; -3% from the 90-day high, +34% from the low; 7-day volume 0.87x the 30-day average.",
-    "invalidation": "a close below the 50-day average (382.3)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-04T19:42:08+00:00"
-  }
- ],
+ "pending": [],
  "cooldown": {},
  "costs": {
   "usd": 0.0,
@@ -70,7 +61,7 @@
  "exposure": 2243.5299999999997,
  "drawdown": -2.8000000000250047e-05,
  "halted": false,
- "last_run": "2026-12-05T13:10:35+00:00",
+ "last_run": "2026-12-05T13:58:43+00:00",
  "vol": {
   "AVGO": 0.7670398647414334,
   "HD": 0.31725785944863094,
