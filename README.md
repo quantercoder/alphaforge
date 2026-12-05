@@ -1,6 +1,6 @@
 # AlphaForge
 
-**Terminal: [Equities](https://quantercoder.github.io/alphaforge/) · [Crypto](https://quantercoder.github.io/alphaforge/crypto.html)** · [Math model](docs/MATH.md) · [Research](docs/RESEARCH.md) · [Live trading](docs/LIVE_TRADING.md)
+**Terminal: [Overview](https://quantercoder.github.io/alphaforge/master.html) · [Equities](https://quantercoder.github.io/alphaforge/) · [Crypto](https://quantercoder.github.io/alphaforge/crypto.html) · [AI Desk](https://quantercoder.github.io/alphaforge/ai.html) · [Simulator](https://quantercoder.github.io/alphaforge/sim.html) · [Control](https://quantercoder.github.io/alphaforge/control.html)** · [Math model](docs/MATH.md) · [Research](docs/RESEARCH.md) · [Live trading](docs/LIVE_TRADING.md)
 
 A multi-factor equity strategy and a separate trend-following crypto strategy, with a Bloomberg-style web terminal, a paper/live trading job and a Streamlit research dashboard. It follows the workflow a systematic equity desk uses: cross-sectional factor signals, risk-aware portfolio construction, and a backtest with execution lag, weight drift and transaction costs. The backtest is tested for look-ahead bias.
 
@@ -17,6 +17,12 @@ python -m alphaforge.research     # factor ICs, benchmarks, walk-forward, deflat
 ## Terminal
 
 Two static, keyboard-driven pages on GitHub Pages, one per sleeve, sharing `site/terminal.js` and `site/terminal.css`: **Equities** (`index.html`, reads `data.json`) and **Crypto** (`crypto.html`, reads `crypto.json`). Tabs at the top switch between them; both can be open at once.
+
+The equity sleeve runs in **index mode** on paper: it holds SPY sized to a volatility target (test 8, [LIVE_TRADING.md](docs/LIVE_TRADING.md#configuration-livejson)), not the momentum stocks.
+
+## Overview
+
+`master.html`: the whole Alpaca paper account on one page. It shows the total value, today's change, the change since the start and the cash. A table splits the account by the part that owns each slice: the stock sleeve, crypto trend, the two AI desks and manual buys, and the rows add up to Alpaca's total. Below that: the account value chart, your biggest movers today, the latest orders with the part that placed each one, every holding with its owner, and the watch lists' biggest movers. Holdings and orders come from Alpaca through the hourly AI desk run (`site/ai.json`, `alpaca.parts`).
 
 - Command line with suggestions: type a ticker, part of a company or coin name ("apple", "ether"), or a function. Arrow keys and Enter pick, Tab completes. `PORT`, `SIG`, `RISK`, `BT`, `BLTR`, `MTH`, `ATTR`, `FACT`, `STRESS`, `LIQ`, `LIM`, `EXP`, `TCA`, `IC`, `PREV`, `DATA`, `AUD`, `EQUITY`, `CRYPTO` and `HELP` work as commands, and F1–F9 jump to panels.
 - **Book with live P&L, the way Alpaca shows it:** quantity, average cost, value, today's P&L and unrealized P&L per position, with totals, for that sleeve only. With live prices on, every number updates tick by tick.
@@ -88,7 +94,14 @@ A deterministic risk engine does everything else:
 - sells at the stop, at a 16% take-profit or after 30 days, checked hourly;
 - blocks new buys after a 3% down day, and halts at a 25% drawdown.
 
-High-risk buys wait for your approval in GitHub Actions. The rules are in `live.json` under `"ai"`, details in [LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-crypto-desk), and the evaluation is pre-registered as test 10 ([PREREGISTRATION_10.md](docs/PREREGISTRATION_10.md)).
+High-risk buys wait for your approval on the Control page or in GitHub Actions. The rules are in `live.json` under `"ai"`, details in [LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-crypto-desk), and the evaluation is pre-registered as test 10 ([PREREGISTRATION_10.md](docs/PREREGISTRATION_10.md)).
+
+**AI stock picks** (the page's **Stocks** switch, `ai.html?desk=stocks`): a second $10,000 pot with the same analyst and risk engine, picking from 20 large US stocks beside the SPY sleeve. Whole shares, US market hours only, settings under `"ai_stocks"`. It is not a tested edge ([LIVE_TRADING.md](docs/LIVE_TRADING.md#ai-stock-picks)).
+
+## Simulator
+
+`sim.html`: reruns the four live models in the browser: the SPY volatility target, crypto trend and both AI desks. They run on real history plus price paths you make up: a crash, a rally or a V, on all stocks, all crypto or one symbol, with optional noise. Change any model's settings and compare them with the current ones and with buy and hold, both over the past and in your scenario, with a day-by-day log of what the model would do. **Use as main model** sends the settings to the Control page, which validates them and commits `live.json` once you confirm. **Run beside (shadow)** saves them as a shadow model (`live.json` → `challengers`). The Simulator then tracks it against the main model on real prices from that day, without trading. Data: `site/sim.json`, built daily by `alphaforge/simdata.py`. Details and limits: [LIVE_TRADING.md](docs/LIVE_TRADING.md#simulator).
+
 
 ## Lab
 
@@ -170,4 +183,4 @@ Research software, not investment advice. Past backtested performance does not p
 
 ## Control
 
-`control.html`: change the risk settings of each part (stocks, crypto trend, AI desk), approve or reject waiting trades, start runs and use the kill switch, all from the page. It saves by committing to the repository with your own GitHub token, and every value is range-checked before any run trades. See [LIVE_TRADING.md](docs/LIVE_TRADING.md#control-page).
+`control.html`: change the risk settings of each part (stocks, crypto trend, AI desk, AI stock picks), approve or reject waiting trades, place manual orders, start runs, use the kill switch, and save settings or shadow models sent from the Simulator, all from the page. It saves by committing to the repository with your own GitHub token, and every value is range-checked before any run trades. See [LIVE_TRADING.md](docs/LIVE_TRADING.md#control-page).

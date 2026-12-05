@@ -433,6 +433,8 @@ V^c = M^c + C^c, \qquad C^c = B - M^c_0 - \sum_{f \in \mathcal F^c} q_f P_f, \qq
 
 where $M^c$ is the crypto market value, $B$ the crypto budget, $M^c_0$ the crypto market value when the sleeve started, and the sum runs over every crypto fill since then (signed quantity times fill price, read back from the broker). So the crypto sleeve starts with $B$ and then moves only with its own P&L; fees paid in coin show up as a smaller $M^c$. With the crypto sleeve off, $V^e = E - M^c$, so coins held by hand still never inflate stock sizing. Each sleeve has its own high-water mark, drawdown halt and kill file (`state/KILL`, `state/KILL_CRYPTO`); a halt flattens only that sleeve.
 
+The AI pots (crypto and stocks) and manual buys are carved out the same way: their holdings are the sum of their own fills (client ids `ai-`, `ais-`, `man-`), and the equity sleeve becomes $V^e = E - V^c - \sum_k V^{\text{ai},k} - M^{\text{man}}$. The dollars handed to them, $D$ (the AI budgets plus net manual purchases), are a transfer. When $D$ changes by $\Delta D$, the equity sleeve's high-water mark is lowered by $\Delta D$, so the carve-out never counts as a drawdown.
+
 ### 13.1 Signal calendar
 
 $\tau$ is a signal day if it is the last trading day of its month (approximated with the US federal holiday calendar) and no signal has been generated this month. If a month-end is missed, for example through a failed run or an NYSE-only holiday, the first run at least two calendar months after the last signal catches up.
@@ -720,7 +722,7 @@ The test of whether live trading reproduces the research (`terminal.tracking_blo
 r^{\text{paper}}_t = \frac{(A_t - A_{t-1}) - (V^c_t - V^c_{t-1})}{A_{t-1} - V^c_{t-1}}
 ```
 
-with $A$ the account equity and $V^c$ the crypto sleeve's NAV (§13.0). Measuring the change this way means that setting aside the crypto budget isn't counted as a loss. For rows from before the crypto column existed, $V^c$ takes its first recorded value. The crypto sleeve uses its own NAV, from its start date.
+with $A$ the account equity and $V^c$ the crypto sleeve's NAV (§13.0). Measuring the change this way means that setting aside the crypto budget isn't counted as a loss. From December 2026 the AI pots and manual holdings $X_t = A_t - V^c_t - V^e_t$ are subtracted too, and the dollars moved into them, $D_t$ (column `moved`), are added back: $r^{\text{paper}}_t = \big[(A_t - A_{t-1}) - (V^c_t - V^c_{t-1}) - (X_t - X_{t-1}) + (D_t - D_{t-1})\big] / V^e_{t-1}$. For rows from before the crypto column existed, $V^c$ takes its first recorded value. The crypto sleeve uses its own NAV, from its start date.
 
 Reported: the cumulative return of each, the gap, tracking error $\operatorname{sd}(r^{\text{paper}} - r^{\text{shadow}})\sqrt{A}$ (from 5 days) and correlation (from 20 days), next to the pass/fail rule in [LIVE_TRADING.md](LIVE_TRADING.md#before-real-money-a-passfail-rule): 126 trading days, correlation ≥ 0.9, average slippage within the assumed cost, and the edge test of §14. Until the next full rebalance the paper book still holds the old blend's stocks, so a gap is expected at first.
 

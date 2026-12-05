@@ -4,10 +4,22 @@ AlphaForge runs a daily job, `python -m alphaforge.live`, that turns two strateg
 
 | Sleeve | Strategy | Rebalance | Terminal page |
 |---|---|---|---|
-| **Equities** | multi-factor stock strategy ([MATH.md](MATH.md)) | month-end, plus a 2-week swap of the worst 2 | `index.html` |
+| **Equities** | index mode (live on paper): SPY at a volatility target, checked daily (see Configuration); otherwise the multi-factor stock strategy ([MATH.md](MATH.md)), month-end plus a 2-week swap | daily check, 10% band | `index.html` |
 | **Crypto** | trend-following on 8 coins ([MATH.md §16](MATH.md#16-the-crypto-sleeve)) | every 7 days | `crypto.html` |
 
 The sleeves share one broker account but are kept apart: each has its own NAV, high-water mark, drawdown halt and kill switch, and neither ever trades the other's positions. The crypto sleeve starts with a fixed budget (`crypto.budget`, \$10,000) and then moves only with its own P&L; the equity sleeve is the rest of the account ([MATH.md §13.0](MATH.md#130-sleeves)).
+
+**How the account is split.** Five parts share the one Alpaca account, and their values add up to its equity (the Overview page shows them):
+
+| Part | Owns | Value |
+|---|---|---|
+| Stock sleeve | SPY (client ids `af-equ`) | the rest of the account |
+| Crypto trend | 8 coins (`af-cry`) | budget + its own P&L |
+| AI desk (crypto) | `ai-` fills since `ai.since` | \$10,000 + its P&L |
+| AI stock picks | `ais-` fills since `ai_stocks.since` | \$10,000 + its P&L |
+| Manual | `man-` fills (Control page) | market value |
+
+The AI pots and manual buys are funded from the stock sleeve. That money is a transfer, not a loss: the run records the total moved (`moved` = AI budgets + net manual dollars) in `state/meta.json` and `state/equity.csv`. It lowers the stock sleeve's high-water mark by the same amount, so the drawdown halt and the paper-vs-backtest returns only see real P&L.
 
 It runs against one of two brokers:
 
@@ -200,10 +212,11 @@ Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.
 
 | On the page | What it does on GitHub |
 |---|---|
-| Risk settings (Stocks / Crypto trend / AI desk) | commits the changed values to `live.json` (you confirm the list first) |
+| Risk settings (Stocks / Crypto trend / AI desk / AI stock picks) | commits the changed values to `live.json` (you confirm the list first) |
+| From the Simulator | appears when the Simulator sends settings (`control.html#sim=...`). **Main:** shows each change (old → new), refuses unknown settings or values outside the safe ranges, and commits on confirmation. **Shadow:** adds the settings to `live.json` → `challengers` (name, model, start time), which no trading code reads. The shadow list has a Remove button |
 | Approve / Reject | starts `ai.yml` with `approve`/`reject`, or `terminal.yml` with `approve` and `trade` |
 | Run now | starts the workflow by hand; **Rebalance stocks / crypto trend now** passes `force`, which skips the band and the weekly schedule (and counts as approval) |
-| Manual order | starts `order.yml` (`alphaforge/manual.py`): buy for a dollar amount, sell a quantity or all. Manual trades use client ids `man-`; `live.navs` carves them out like the AI pot, funded from the stock sleeve, so no strategy sees or sells them. A manual sell can only sell manual holdings. Max order size and paper-only rules apply |
+| Manual order | starts `order.yml` (`alphaforge/manual.py`): buy for a dollar amount, sell a quantity or all. A bare coin ticker such as `BTC` is a stock ticker (for BTC, a Bitcoin ETF), so the page asks before sending it; the coin is `BTC/USD`. Manual trades use client ids `man-`; `live.navs` carves them out like the AI pot, funded from the stock sleeve, so no strategy sees or sells them. A manual sell can only sell manual holdings. Max order size and paper-only rules apply |
 | Kill switch / Resume | sets or deletes the `ALPHAFORGE_KILL` repository variable; Resume after a drawdown halt deletes `state/KILL*` |
 | Alerts | reads `state/alerts.jsonl`; failed runs are what GitHub emails you about |
 
@@ -213,9 +226,27 @@ Why 8% / 16%: the coins' 30-day volatility is about 45 to 70% a year, roughly 2.
 
 Changes apply from each part's next run: stocks and crypto trend at 21:15 UTC on weekdays, the AI desk hourly.
 
+## Simulator
+
+`sim.html` (`site/sim.js`) reruns the four models in the browser, on real closes plus price moves you choose that start the day after the last close. It never trades.
+
+| Model | How the browser runs it |
+|---|---|
+| Stocks (SPY) | the live rule exactly: weight = min(max leverage, target vol / GARCH vol), halved below the 200-day average, band and 0.25 repair, drawdown halt; 7 bp per unit traded. History uses the live job's GARCH volatility (`models.garch_filtered_vol`); invented days continue the same GARCH(1,1) recursion with this year's parameters |
+| Crypto trend | a port of the Python: trend score over 20/60/120 days, inverse-volatility weights, `cap_weights`, 60-day shrunk covariance and `vol_target`; rebalance every `rebalance_days`; 35 bp per unit traded |
+| AI desks | a port of `rule_analyst` and the risk engine (sizing, caps, stop, target, max hold, daily loss limit, cooldown, drawdown halt); crypto fee in coin, whole shares for stocks |
+
+Price moves: steady, all on day 1, or there and back, on all stocks, all crypto or one symbol; moves on the same asset multiply. Noise is a Brownian bridge, so it wiggles the path but ends where your move ends. It defaults to 25% a year because a perfectly smooth fall has no volatility, and the volatility models react to volatility, not to direction.
+
+**Shadow models** are saved in `live.json` → `challengers` through the Control page. The Simulator replays each one and the main settings from the shadow's start date on real closes, and shows both returns.
+
+Limits: daily closes only (live stops are checked hourly, so a real stop can fill earlier); every flagged AI buy counts as approved (they are listed as "would ask you first"); no slippage beyond the fixed costs; the AI analyst's volume input uses the 30-day average for invented days. The crypto and AI code is a reimplementation, so its numbers can differ slightly from the live job's. A good result on past prices or on one made-up path is not evidence of an edge.
+
+Data: `site/sim.json` (SPY since 2014 with its GARCH volatility, the crypto sleeve's coins, about 3 years of both AI universes, and the current settings), built by `python -m alphaforge.simdata` in the terminal workflow before each deploy. It is not committed.
+
 ## Stopping it
 
-- **Now:** the Kill switch on the Control page, or set the repository variable `ALPHAFORGE_KILL` to `1` (everything), `equity`, `crypto` or `ai`, or create `state/KILL` / `state/KILL_CRYPTO` / `state/KILL_AI`. The next trading run flattens that sleeve and trades nothing more in it.
+- **Now:** the Kill switch on the Control page, or set the repository variable `ALPHAFORGE_KILL` to `1` (everything), `equity`, `crypto`, `ai` or `ai_stocks`, or create `state/KILL` / `state/KILL_CRYPTO` / `state/KILL_AI` / `state/KILL_AI_STOCKS`. The next trading run flattens that sleeve and trades nothing more in it.
 - **Resume:** delete the file (and unset the variable). A drawdown halt always needs a person to do this.
 - **Alpaca directly:** "Close all positions" in the Alpaca dashboard works at any time, independent of this code.
 
@@ -225,7 +256,9 @@ Changes apply from each part's next run: stocks and crypto trend at 21:15 UTC on
 - Missing sessions filled from Alpaca use its SIP feed, or IEX on the free plan. An IEX close can differ from the consolidated close by a few cents, and IEX volume is a small share of total volume.
 - The freshness check covers stocks only. Crypto uses complete UTC days from Yahoo, which haven't lagged in practice.
 - History written before the check (October 2026) lacks NAV rows for 9 and 13 October; trades and positions from those days are unaffected.
-- Simulator fills use the close plus fixed slippage, with no partial fills or market impact.
+- The `sim` broker's fills use the close plus fixed slippage, with no partial fills or market impact.
+- The AI stock desk's market-hours window (14:30–20:00 UTC on weekdays) doesn't skip US holidays; an order placed then waits for the next open.
+- `moved` (money handed to the AI pots and manual buys) was backfilled for 2–4 December 2026 from the account split, which includes those pots' small P&L for those days.
 - Reconciliation is by alert, not repair: rejected, canceled or expired orders raise an alert, and the next rebalance re-targets the book. There is no intraday retry.
 - The Alpaca account pays no interest on cash, while the backtest credits idle cash with the T-bill rate.
 - Whole shares only, which leaves up to one share of tracking error per name.
