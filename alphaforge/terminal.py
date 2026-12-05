@@ -237,8 +237,14 @@ def _paper_navs(state_dir, sleeve):
         return nav, nav.pct_change().dropna()
     acct = c["account"].fillna(c["equity"]) if "account" in c else c["equity"]
     cry = c["crypto"].bfill().fillna(0) if "crypto" in c else acct * 0
-    nav = acct - cry
-    return nav, ((acct.diff() - cry.diff()) / nav.shift(1)).dropna()
+    if "moved" in c:  # money handed to the AI pots and manual buys: out of the sleeve, but not a loss
+        known = c["moved"].notna()
+        pots = (acct - cry - c["equity"]).where(known, 0.0)
+        moved = c["moved"].fillna(0.0)
+    else:
+        pots = moved = acct * 0
+    nav = acct - cry - pots
+    return nav, ((acct.diff() - cry.diff() - pots.diff() + moved.diff()) / nav.shift(1)).dropna()
 
 
 def tracking_block(state_dir, sleeve, prices, strat, bench, rf, ann, start=None):
@@ -510,6 +516,7 @@ def build(raw, prices, bench, lc, broker, state_dir, site_dir, craw=None, cprice
     acct = broker.account() if hasattr(broker, "account") else {"equity": nv["account"], "cash": getattr(broker, "cash", None)}
     acct_curve = pd.Series(dict(broker.history()), dtype=float) if hasattr(broker, "history") else _curve(state_dir, "account")
     account = {**acct, "equity_nav": nv["equity"], "crypto_nav": nv.get("crypto"), "crypto_mv": nv["crypto_mv"],
+               "ai_nav": nv.get("ai"), "manual_mv": nv.get("manual"),
                "crypto_enabled": lc["crypto"]["enabled"],
                "dates": list(acct_curve.index.astype(str)), "curve": acct_curve.tolist()}
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")

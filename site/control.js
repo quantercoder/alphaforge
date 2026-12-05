@@ -199,6 +199,7 @@ async function renderManual() {
   $("mgo").onclick = () => {
     const sym = $("msym").value.trim().toUpperCase(), side = $("mside").value, amt = $("mamt").value.trim().toLowerCase();
     if (!/^([A-Z]{1,5}(\.[A-Z])?|[A-Z]{2,6}\/USD)$/.test(sym)) return fail("Symbol: a stock ticker like AAPL or a crypto pair like BTC/USD");
+    if (/^(BTC|ETH|SOL|XRP|DOGE|LINK|AVAX|LTC|DOT|UNI|AAVE|BCH)$/.test(sym) && !confirm(`${sym} without /USD is a STOCK ticker (for BTC: the Grayscale Bitcoin Mini Trust ETF), not the coin. For the coin itself, cancel and type ${sym}/USD. Buy the stock ${sym} anyway?`)) return;
     if (side === "buy" ? !(+amt >= 1) : !(amt === "all" || +amt > 0)) return fail(side === "buy" ? "Amount: dollars, at least 1" : "Quantity: a number or all");
     if (!confirm(`${side.toUpperCase()} ${sym}: ${side === "buy" ? "$" + amt : amt} on the Alpaca paper account?`)) return;
     dispatch("order.yml", { symbol: sym, side, amount: amt }, `Manual ${side} ${sym}`).catch(fail);

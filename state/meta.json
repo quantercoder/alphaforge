@@ -3,13 +3,14 @@
   "last_signal": "2026-10-02",
   "pending": null,
   "halted": false,
-  "high_water": 91487.51737543906,
-  "drawdown": -0.32759640926401634,
+  "high_water": 69246.53737543906,
+  "drawdown": -0.11163016199297904,
   "nav": 61516.53519076592,
   "awaiting": null,
   "last_swap": "2026-11-13",
   "index_start": "2026-11-23",
-  "index_w": 0.47775610506811056
+  "index_w": 0.47775610506811056,
+  "moved": 22240.98
  },
  "crypto": {
   "start": "2026-10-06T01:46:17+00:00",

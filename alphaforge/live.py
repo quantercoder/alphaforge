@@ -210,19 +210,21 @@ def navs(broker, lc, meta, px_all, start=False):
     pos = full = broker.positions()
     account = total = broker.equity(px_all)
     mark = lambda qty: sum(q * (full.get(s, {}).get("last") or float(px_all.get(s, 0.0))) for s, q in qty.items())
-    ai_nav = None
+    ai_nav, moved = None, 0.0  # moved: money the stock sleeve handed to the AI pots and manual buys (not a loss)
     for kind in ai_agent.DESKS:  # the AI pots' holdings aren't this job's: carve them out
         L = ai_agent.ledger(broker, lc, kind)
         if L:
             pos = ai_agent.carve_out(pos, L["qty"])
             ai_nav = (ai_nav or 0.0) + L["cash"] + mark(L["qty"])
-    man, _ = manual.holdings(broker)  # nor are positions bought by hand on the Control page
+            moved += ai_agent.load(lc, kind)["budget"]
+    man, man_in = manual.holdings(broker)  # nor are positions bought by hand on the Control page
+    moved += man_in
     if man:
         pos = ai_agent.carve_out(pos, man)
         account -= mark(man)  # manual buys are funded from the stock sleeve's cash
     c_pos = {s: p for s, p in pos.items() if p["cls"] == "crypto"}
     c_mv = sum(_mark(p, s, px_all) for s, p in c_pos.items())
-    out = {"account": total, "positions": pos, "crypto_mv": c_mv, "manual": mark(man) if man else 0.0}
+    out = {"account": total, "positions": pos, "crypto_mv": c_mv, "manual": mark(man) if man else 0.0, "moved": moved}
     if ai_nav is not None:
         out["ai"] = ai_nav
         account -= ai_nav  # the stock sleeve is what's left after the AI pots
@@ -448,6 +450,10 @@ def run(lc, prices, state_dir="state", broker=None, today=None, crypto_prices=No
     px_all = pd.concat([p.iloc[-1].dropna().rename(None) for p in data.values()])
     d = str(prices.index[-1].date())
     nv = navs(broker, lc, meta, px_all, start="crypto" in data)
+    m = meta["equity"]
+    if m.get("high_water") and nv["moved"] != m.get("moved", 0.0):  # money moved out isn't a drawdown
+        m["high_water"] -= nv["moved"] - m.get("moved", 0.0)
+    m["moved"] = nv["moved"]
     fills, events, alerts = [], [], []
     for name, p in data.items():
         sc = configs[name]
@@ -467,6 +473,7 @@ def run(lc, prices, state_dir="state", broker=None, today=None, crypto_prices=No
     curve.loc[d, "account"] = round(after["account"], 2)
     if "crypto" in after:
         curve.loc[d, "crypto"] = round(after["crypto"], 2)
+    curve.loc[d, "moved"] = round(after["moved"], 2)
     curve.sort_index().to_csv(eq_path, index_label="date")
     snapshot_positions(f"{state_dir}/positions.csv", d, after, px_all)
     with open(f"{state_dir}/orders.jsonl", "a") as f:

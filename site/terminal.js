@@ -303,8 +303,10 @@ function bookPositions() {
   const st = D.status, a = D.account, t = D.totals;
   const other = CRYPTO ? `<a href="index.html">Equities NAV <b>${money(a.equity_nav)}</b></a>`
     : a.crypto_enabled ? `<a href="crypto.html">Crypto NAV <b>${money(a.crypto_nav)}</b></a>` : `<span>Crypto held <b>${money(a.crypto_mv)}</b> (not managed)</span>`;
+  const rest = (a.ai_nav != null ? `<a href="ai.html">AI pots <b>${money(a.ai_nav)}</b></a>` : "")
+    + (a.manual_mv ? `<a href="control.html">Manual <b>${money(a.manual_mv)}</b></a>` : "");
   $("acct").innerHTML = `<span>Account <b>${money(a.equity)}</b></span><span>${CRYPTO ? "Crypto" : "Equities"} NAV <b>${money(st.nav)}</b></span>
-    ${other}<span>Rule <b>${esc(st.rule)}</b></span>`;
+    ${other}${rest}<span>Rule <b>${esc(st.rule)}</b></span>`;
   const cash = st.nav - (t.mv || 0);
   $("bkpis").innerHTML = [["Invested", money(t.mv)], ["Cash", money(cash)],
     ["Unrealized", `<span class="${cls(t.upl)}">${smoney(t.upl)} <small>${pct(t.upl_pct)}</small></span>`],
@@ -513,7 +515,8 @@ function riskSummary() {
   const n = r.corr_syms.length;
   return `
     <div class="acct"><span>Account <b>${money(a.equity)}</b></span><span>Equities <b>${money(a.equity_nav)}</b> ${share(a.equity_nav)}</span>
-      <span>Crypto <b>${money(a.crypto_enabled ? a.crypto_nav : a.crypto_mv)}</b> ${share(a.crypto_enabled ? a.crypto_nav : a.crypto_mv)}</span></div>
+      <span>Crypto <b>${money(a.crypto_enabled ? a.crypto_nav : a.crypto_mv)}</b> ${share(a.crypto_enabled ? a.crypto_nav : a.crypto_mv)}</span>
+      ${a.ai_nav != null ? `<span>AI pots <b>${money(a.ai_nav)}</b> ${share(a.ai_nav)}</span>` : ""}${a.manual_mv ? `<span>Manual <b>${money(a.manual_mv)}</b> ${share(a.manual_mv)}</span>` : ""}</div>
     <div class="rgrid">
       <div><span>Forecast vol</span>${pct(r.ex_ante_vol, 1, false)}</div><div><span>Realized vol</span>${pct(r.realized_vol, 1, false)}</div>
       <div><span>1d VaR 95% (normal)</span>${money(r.var95)}</div><div><span>1d VaR 95% (history)</span>${money(r.hvar95)}</div>
