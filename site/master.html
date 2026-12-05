@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaForge Overview</title>
+<meta name="description" content="AlphaForge overview: the whole Alpaca paper portfolio, who trades what, the biggest movers and the latest changes.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css?v=7f18aa2e8a">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <nav class="pages" aria-label="Pages">
+    <a href="master.html" aria-current="page">Overview</a>
+    <a href="index.html">Equities</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="research.html">Lab</a>
+    <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
+    <a href="control.html">Control</a>
+  </nav>
+  <div class="labhead"><b>Overview</b> <span class="mut">the whole portfolio at a glance</span></div>
+  <div class="clock"><span><span class="tag d">PAPER</span> no real money</span><span>Updated <b id="built">loading</b></span><span>NY <b id="ny">--:--:--</b></span></div>
+</header>
+<div class="strip" id="lstrip" aria-label="Key readings"></div>
+<main class="lab master">
+  <section class="p" id="mparts"><h2><span>Who holds the money</span><small>adds up to the Alpaca account</small></h2><div class="body" id="partsb"></div></section>
+  <section class="p" id="mcurve"><h2><span>Account value <span class="tag d">DATA</span></span><small>Alpaca, daily</small></h2><div class="chart" id="curvec" style="height:230px"></div></section>
+  <section class="p" id="mmove"><h2><span>Your biggest movers today</span><small>holdings by % change</small></h2><div class="body" id="moveb"></div></section>
+  <section class="p" id="mchg"><h2><span>Latest changes</span><small>orders at Alpaca, and which part placed them</small></h2><div class="body" id="chgb"></div></section>
+  <section class="p" id="mhold"><h2><span>Everything you hold</span><small>with the part that bought it</small></h2><div class="body" id="holdb"></div></section>
+  <section class="p" id="mmkt"><h2><span>Market movers</span><small>the terminals' watch lists, last close</small></h2><div class="body" id="mktb"></div></section>
+</main>
+<p class="foot">Paper trading only; nothing here is investment advice. Holdings and orders come straight from Alpaca (refreshed hourly by the AI desk run); market movers from the Equities and Crypto terminals.</p>
+<script src="master.js?v=d0399a28c4"></script>
+</body>
+</html>

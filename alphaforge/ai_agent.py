@@ -682,6 +682,20 @@ def alpaca_view(broker, lc):
     return {"asof": _iso(), **acct, "positions": pos, "orders": orders}
 
 
+def parts(broker, lc, state_dir, desk_navs):
+    """The account split by the part of the system that owns it; the values add up to the account equity."""
+    from .live import navs
+    p = os.path.join(state_dir, "meta.json")
+    meta = json.load(open(p)) if os.path.exists(p) else {}
+    nv = navs(broker, lc, meta, pd.Series(dtype=float))
+    rows = [("Stocks (SPY sleeve)", nv["equity"], "index.html"),
+            ("Crypto trend", nv.get("crypto", nv["crypto_mv"]), "crypto.html"),
+            ("AI desk (crypto)", desk_navs.get("ai"), "ai.html"),
+            ("AI stocks", desk_navs.get("ai_stocks"), "ai.html?desk=stocks"),
+            ("Manual", nv["manual"], "control.html")]
+    return [{"name": n, "value": v, "page": u} for n, v, u in rows if v]
+
+
 def bench_curve(broker, ac, sym):
     """Buy and hold of the benchmark from the pot's start, scaled to the budget."""
     close, _ = daily_bars(broker, [sym], days=max(10, (_now() - datetime.fromisoformat(ac["since"])).days + 3))
@@ -729,6 +743,7 @@ def main():
     if broker:
         try:
             acct = alpaca_view(broker, lc)
+            acct["parts"] = parts(broker, lc, a.state, {k: d["nav"] for k, d in out.items()})
         except Exception as e:
             print("alpaca account view unavailable:", e)
             acct = None
