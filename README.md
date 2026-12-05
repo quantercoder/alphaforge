@@ -18,8 +18,6 @@ python -m alphaforge.research     # factor ICs, benchmarks, walk-forward, deflat
 
 Two static, keyboard-driven pages on GitHub Pages, one per sleeve, sharing `site/terminal.js` and `site/terminal.css`: **Equities** (`index.html`, reads `data.json`) and **Crypto** (`crypto.html`, reads `crypto.json`). Tabs at the top switch between them; both can be open at once.
 
-The equity sleeve runs in **index mode** on paper: it holds SPY sized to a volatility target (test 8, [LIVE_TRADING.md](docs/LIVE_TRADING.md#configuration-livejson)), not the momentum stocks.
-
 ## Overview
 
 `master.html`: the whole Alpaca paper account on one page. It shows the total value, today's change, the change since the start and the cash. A table splits the account by the part that owns each slice: the stock sleeve, crypto trend, the two AI desks and manual buys, and the rows add up to Alpaca's total. Below that: the account value chart, your biggest movers today, the latest orders with the part that placed each one, every holding with its owner, and the watch lists' biggest movers. Holdings and orders come from Alpaca through the hourly AI desk run (`site/ai.json`, `alpaca.parts`).
