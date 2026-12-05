@@ -41,6 +41,7 @@ TEMPLATE = '''<!doctype html>
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html">Control</a>
   </nav>
   <form class="cmd" id="cmdform" autocomplete="off" role="search">
@@ -170,6 +171,7 @@ LAB = '''<!doctype html>
     <a href="research.html" aria-current="page">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html">Control</a>
   </nav>
   <div class="labhead"><b>Research Lab</b> <span class="mut">regime · forecasts · risk · strategies · portfolio</span></div>
@@ -229,6 +231,7 @@ MULTI = '''<!doctype html>
     <a href="research.html">Lab</a>
     <a href="multiasset.html" aria-current="page">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html">Control</a>
   </nav>
   <div class="labhead"><b>Multi-Asset</b> <span class="mut">16 ETFs · 7 strategies · crises · return targets</span></div>
@@ -282,6 +285,7 @@ AI = '''<!doctype html>
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html" aria-current="page">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html">Control</a>
   </nav>
   <div class="labhead"><b>AI Desk</b> <span class="tabs" id="desks"><a class="btn" href="ai.html" id="d-ai">Crypto</a> <a class="btn" href="ai.html?desk=stocks" id="d-ai_stocks">Stocks</a></span> <span class="mut">analyst thesis → risk engine → Alpaca paper</span></div>
@@ -336,6 +340,7 @@ MASTER = '''<!doctype html>
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html">Control</a>
   </nav>
   <div class="labhead"><b>Overview</b> <span class="mut">the whole portfolio at a glance</span></div>
@@ -352,6 +357,50 @@ MASTER = '''<!doctype html>
 </main>
 <p class="foot">Paper trading only; nothing here is investment advice. Holdings and orders come straight from Alpaca (refreshed hourly by the AI desk run); market movers from the Equities and Crypto terminals.</p>
 <script src="master.js?v={m_v}"></script>
+</body>
+</html>
+'''
+
+SIM = '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaForge Simulator</title>
+<meta name="description" content="AlphaForge simulator: bend prices, tune every model, see how each reacts, then use the tuned settings as the main model or track them beside it.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css?v={css_v}">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <nav class="pages" aria-label="Pages">
+    <a href="master.html">Overview</a>
+    <a href="index.html">Equities</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="research.html">Lab</a>
+    <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
+    <a href="sim.html" aria-current="page">Simulator</a>
+    <a href="control.html">Control</a>
+  </nav>
+  <div class="labhead"><b>Simulator</b> <span class="mut">bend prices · tune the models · see how they react</span></div>
+  <div class="clock"><span><span class="tag m">SIMULATION</span> no orders</span><span>Data <b id="built">loading</b></span><span>NY <b id="ny">--:--:--</b></span></div>
+</header>
+<main class="lab sim">
+  <section class="p" id="scn"><h2><span>Scenario: bend the prices</span><small>after today's close</small></h2><div class="body" id="scnb"></div></section>
+  <section class="p" id="shd"><h2><span>Shadow models</span><small>tracked beside the main ones, no trading</small></h2><div class="body" id="shdb"></div></section>
+  <div id="models"></div>
+</main>
+<p class="foot">A simulation, not a forecast: it shows how the rules react to prices you choose, using daily closes (live stops are checked hourly; no slippage beyond the fixed costs; the AI desks assume every flagged buy is approved).
+  The SPY volatility uses the live GARCH model; the crypto trend and AI desks are ports of the Python code. Good results on one invented path, or on past prices, are not evidence of an edge. Nothing here is investment advice.</p>
+<script src="sim.js?v={s_v}"></script>
 </body>
 </html>
 '''
@@ -383,6 +432,7 @@ CONTROL = '''<!doctype html>
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html" aria-current="page">Control</a>
   </nav>
   <div class="labhead"><b>Control</b> <span class="mut">settings · approvals · runs · kill switch</span></div>
@@ -390,6 +440,7 @@ CONTROL = '''<!doctype html>
 </header>
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 <main class="lab control">
+  <section class="p" id="csim" hidden><h2><span>From the Simulator</span><small>settings you tuned there</small></h2><div class="body" id="simb"></div></section>
   <section class="p" id="cauth"><h2><span>Connection</span><small>your GitHub token, kept in this browser</small></h2><div class="body" id="authb"></div></section>
   <section class="p" id="capr"><h2><span>Waiting for your approval</span><small>high-risk buys and held rebalances</small></h2><div class="body" id="aprb"></div></section>
   <section class="p" id="cset"><h2><span>Risk settings</span><small>live.json, checked against safe ranges on every run</small></h2>
@@ -421,6 +472,9 @@ if os.path.exists(os.path.join(SITE, "ai.js")):
 if os.path.exists(os.path.join(SITE, "master.js")):
     with open(os.path.join(SITE, "master.html"), "w", encoding="utf-8", newline=chr(10)) as f:
         f.write(MASTER.format(css_v=ver("terminal.css"), m_v=ver("master.js")))
+if os.path.exists(os.path.join(SITE, "sim.js")):
+    with open(os.path.join(SITE, "sim.html"), "w", encoding="utf-8", newline=chr(10)) as f:
+        f.write(SIM.format(css_v=ver("terminal.css"), s_v=ver("sim.js")))
 if os.path.exists(os.path.join(SITE, "control.js")):
     import json, sys
     sys.path.insert(0, os.path.dirname(SITE))

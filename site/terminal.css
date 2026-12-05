@@ -208,8 +208,8 @@ main.lab.ai { grid-template-areas: "aiacc aiacc aiacc" "aipen aipen aipen" "aipo
 @media (max-width: 700px) { main.lab.ai { grid-template-areas: "aiacc" "aipen" "aipos" "ainav" "aiths" "airul" "ailog"; } }
 
 /* Control page */
-main.lab.control { grid-template-areas: "cauth cauth capr" "cman cman capr" "cset cset crun" "cset cset ckil" "calr calr calr"; }
-#cman { grid-area: cman; } #cauth { grid-area: cauth; } #capr { grid-area: capr; } #cset { grid-area: cset; } #crun { grid-area: crun; } #ckil { grid-area: ckil; } #calr { grid-area: calr; }
+main.lab.control { grid-template-areas: "csim csim csim" "cauth cauth capr" "cman cman capr" "cset cset crun" "cset cset ckil" "calr calr calr"; }
+#csim { grid-area: csim; } #cman { grid-area: cman; } #cauth { grid-area: cauth; } #capr { grid-area: capr; } #cset { grid-area: cset; } #crun { grid-area: crun; } #ckil { grid-area: ckil; } #calr { grid-area: calr; }
 .btn { border: 1px solid var(--rule); padding: 2px 10px; margin: 2px; color: var(--ink); }
 .btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
 .btn.on { border-color: var(--amber); color: var(--amber); }
@@ -225,8 +225,8 @@ table.ctl td { vertical-align: top; padding-top: 6px; padding-bottom: 6px; }
 table.ctl td.l { white-space: normal; }
 .toast { position: fixed; right: 12px; bottom: 12px; z-index: 50; max-width: 520px; padding: 8px 12px; background: var(--bg, #000); border: 1px solid currentColor; }
 .toast.hide { display: none; }
-@media (max-width: 1150px) { main.lab.control { grid-template-areas: "cauth cauth" "cman cman" "capr capr" "cset cset" "crun ckil" "calr calr"; } }
-@media (max-width: 700px) { main.lab.control { grid-template-areas: "cauth" "cman" "capr" "cset" "crun" "ckil" "calr"; } }
+@media (max-width: 1150px) { main.lab.control { grid-template-areas: "csim csim" "cauth cauth" "cman cman" "capr capr" "cset cset" "crun ckil" "calr calr"; } }
+@media (max-width: 700px) { main.lab.control { grid-template-areas: "csim" "cauth" "cman" "capr" "cset" "crun" "ckil" "calr"; } }
 
 .strip.in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -238,3 +238,12 @@ main.lab.master { grid-template-areas: "mparts mparts mcurve" "mmove mchg mchg" 
 @media (max-width: 700px) { main.lab.master { grid-template-areas: "mparts" "mcurve" "mmove" "mchg" "mhold" "mmkt"; } }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+/* Simulator page */
+main.lab.sim { grid-template-areas: "scn shd" "models models"; grid-template-columns: 2fr 1fr; }
+#scn { grid-area: scn; } #shd { grid-area: shd; } #models { grid-area: models; display: grid; gap: 8px; }
+.simgrid { display: grid; grid-template-columns: minmax(260px, 1fr) 3fr; gap: 8px; }
+.sim input[type=number], .sim select { font: inherit; background: var(--bg, #000); color: var(--ink); border: 1px solid var(--rule); padding: 2px 6px; }
+.sim input[type=number] { width: 6.5em; text-align: right; }
+.sim input[type=checkbox] { accent-color: var(--amber); width: 16px; height: 16px; }
+@media (max-width: 1150px) { main.lab.sim { grid-template-areas: "scn" "shd" "models"; grid-template-columns: 1fr; } .simgrid { grid-template-columns: 1fr; } }

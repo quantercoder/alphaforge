@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="terminal.css?v=7f18aa2e8a">
+<link rel="stylesheet" href="terminal.css?v=4dd5996d59">
 </head>
 <body>
 <header class="top">
@@ -25,6 +25,7 @@
     <a href="research.html">Lab</a>
     <a href="multiasset.html">Multi-Asset</a>
     <a href="ai.html">AI Desk</a>
+    <a href="sim.html">Simulator</a>
     <a href="control.html" aria-current="page">Control</a>
   </nav>
   <div class="labhead"><b>Control</b> <span class="mut">settings · approvals · runs · kill switch</span></div>
@@ -32,6 +33,7 @@
 </header>
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 <main class="lab control">
+  <section class="p" id="csim" hidden><h2><span>From the Simulator</span><small>settings you tuned there</small></h2><div class="body" id="simb"></div></section>
   <section class="p" id="cauth"><h2><span>Connection</span><small>your GitHub token, kept in this browser</small></h2><div class="body" id="authb"></div></section>
   <section class="p" id="capr"><h2><span>Waiting for your approval</span><small>high-risk buys and held rebalances</small></h2><div class="body" id="aprb"></div></section>
   <section class="p" id="cset"><h2><span>Risk settings</span><small>live.json, checked against safe ranges on every run</small></h2>
@@ -43,6 +45,6 @@
 </main>
 <p class="foot">Paper account. The page never changes the broker or turns on real money; those stay in the code and repository settings.
   <a href="https://github.com/quantercoder/alphaforge/blob/main/docs/LIVE_TRADING.md#control-page">How it works</a></p>
-<script src="control.js?v=9ccb43946c"></script>
+<script src="control.js?v=d0d499fee8"></script>
 </body>
 </html>

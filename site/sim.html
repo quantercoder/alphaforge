@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaForge Simulator</title>
+<meta name="description" content="AlphaForge simulator: bend prices, tune every model, see how each reacts, then use the tuned settings as the main model or track them beside it.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css?v=4dd5996d59">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <nav class="pages" aria-label="Pages">
+    <a href="master.html">Overview</a>
+    <a href="index.html">Equities</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="research.html">Lab</a>
+    <a href="multiasset.html">Multi-Asset</a>
+    <a href="ai.html">AI Desk</a>
+    <a href="sim.html" aria-current="page">Simulator</a>
+    <a href="control.html">Control</a>
+  </nav>
+  <div class="labhead"><b>Simulator</b> <span class="mut">bend prices · tune the models · see how they react</span></div>
+  <div class="clock"><span><span class="tag m">SIMULATION</span> no orders</span><span>Data <b id="built">loading</b></span><span>NY <b id="ny">--:--:--</b></span></div>
+</header>
+<main class="lab sim">
+  <section class="p" id="scn"><h2><span>Scenario: bend the prices</span><small>after today's close</small></h2><div class="body" id="scnb"></div></section>
+  <section class="p" id="shd"><h2><span>Shadow models</span><small>tracked beside the main ones, no trading</small></h2><div class="body" id="shdb"></div></section>
+  <div id="models"></div>
+</main>
+<p class="foot">A simulation, not a forecast: it shows how the rules react to prices you choose, using daily closes (live stops are checked hourly; no slippage beyond the fixed costs; the AI desks assume every flagged buy is approved).
+  The SPY volatility uses the live GARCH model; the crypto trend and AI desks are ports of the Python code. Good results on one invented path, or on past prices, are not evidence of an edge. Nothing here is investment advice.</p>
+<script src="sim.js?v=b8ef8f0fdf"></script>
+</body>
+</html>

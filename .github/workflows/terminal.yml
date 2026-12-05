@@ -74,6 +74,9 @@ jobs:
             git pull --rebase -q && git push
           fi
 
+      - name: Simulator data (site/sim.json)
+        run: python -m alphaforge.simdata || echo "::warning::sim.json could not be built; the Simulator keeps the last deploy's copy"
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

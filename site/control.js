@@ -253,6 +253,87 @@ async function renderAlerts() {
       The GitHub mobile app can push the same notifications to your phone. AI desk alerts aren't in this list; they show on the AI Desk page's decision log.`);
 }
 
+// ---------------------------------------------------------------- from the Simulator (main settings or a shadow model)
+
+const SIM_PREFIX = { index: /^(index\.|max_drawdown_halt$)/, crypto: /^crypto\./, ai: /^ai\./, ai_stocks: /^ai_stocks\./ };
+const SIM_NAME = { index: "Stocks: SPY volatility target", crypto: "Crypto trend", ai: "AI desk (crypto)", ai_stocks: "AI stock picks" };
+
+function simPayload() {
+  const m = location.hash.match(/^#sim=(.+)$/);
+  if (!m) return null;
+  try {
+    const P = JSON.parse(atob(decodeURIComponent(m[1])));
+    return P && SIM_PREFIX[P.model] && ["main", "shadow"].includes(P.mode) && P.params && typeof P.params === "object" ? P : null;
+  } catch (e) { return null; }
+}
+
+function valid(f, v) {
+  if (f.kind === "bool") return typeof v === "boolean";
+  if (f.kind.startsWith("choice:")) return f.kind.slice(7).split("|").includes(v);
+  return typeof v === "number" && isFinite(v) && v >= f.min && v <= f.max && (f.kind !== "int" || Number.isInteger(v));
+}
+
+async function commitLive(mutate, message) {
+  const cur = await gh(`/repos/${OWNER}/${REPO}/contents/live.json?ref=main`);
+  const cfg = JSON.parse(b64decode(cur.content));
+  mutate(cfg);
+  const r = await gh(`/repos/${OWNER}/${REPO}/contents/live.json`, {
+    method: "PUT", body: JSON.stringify({ message: message.slice(0, 500), content: b64encode(JSON.stringify(cfg, null, 2) + "\n"), sha: cur.sha, branch: "main" }),
+  });
+  CFG = cfg; SHA = r.content.sha;
+  return r;
+}
+
+function renderSim() {
+  const P = simPayload(), C = (CFG && CFG.challengers) || [];
+  $("csim").hidden = !P && !C.length;
+  let html = "";
+  if (P) {
+    const rows = [], bad = [];
+    for (const [path, v] of Object.entries(P.params)) {
+      const f = SCHEMA.find((x) => x.path === path);
+      if (!f || !SIM_PREFIX[P.model].test(path) || !valid(f, v)) { bad.push(path); continue; }
+      rows.push([f, v, getp(CFG, path) ?? f.default]);
+    }
+    const diff = rows.filter(([, v, old]) => JSON.stringify(v) !== JSON.stringify(old));
+    const list = (P.mode === "main" ? diff : rows).map(([f, v, old]) => `<tr><td class="l">${esc(f.label)}</td><td>${esc(fmtv(f, old))}</td><td class="amber">${esc(fmtv(f, v))}</td></tr>`);
+    html += `<p class="view">${P.mode === "main" ? "Use as the <b>main</b> settings" : `Save as a <b>shadow</b> model, tracked beside the main one without trading: <b>${esc(P.name)}</b>`} for <b>${esc(SIM_NAME[P.model])}</b></p>`
+      + (list.length ? `<table><thead><tr><th>Setting</th><th>Now</th><th>${P.mode === "main" ? "New" : "Shadow"}</th></tr></thead><tbody>${list.join("")}</tbody></table>` : note("No differences from the current settings."))
+      + (bad.length ? note(`<b class="dn">Ignored (unknown or outside the allowed range): ${esc(bad.join(", "))}</b>`) : "")
+      + `<div class="form"><button class="btn on" id="simsave" ${login && (P.mode === "shadow" ? rows.length : diff.length) ? "" : "disabled"}>${P.mode === "main" ? "Save as main settings" : "Save shadow model"}</button>
+         <button class="btn" id="simdrop">Discard</button>${login ? "" : '<span class="mut">Connect a token above first.</span>'}</div>`;
+  }
+  if (C.length) html += `<div class="sub">Shadow models (tracked on the Simulator page, never trade)</div><table><tbody>${C.map((c, i) =>
+    `<tr><td class="s">${esc(c.name)}</td><td>${esc(SIM_NAME[c.model] || c.model)}</td><td class="mut">since ${esc((c.saved || "").slice(0, 10))}</td>
+     <td><button class="btn" data-rm="${i}" ${login ? "" : "disabled"}>Remove</button></td></tr>`).join("")}</tbody></table>`;
+  $("simb").innerHTML = html;
+  if (P) {
+    $("simdrop").onclick = () => { history.replaceState(null, "", location.pathname); renderSim(); };
+    $("simsave").onclick = () => (async () => {
+      const ok = rows.filter(([f, v]) => valid(f, v));
+      if (P.mode === "main") {
+        if (!confirm(`Change the ${SIM_NAME[P.model]} settings in live.json?\n\n` + diff.map(([f, v, o]) => `${f.label}: ${fmtv(f, o)} → ${fmtv(f, v)}`).join("\n"))) return;
+        const r = await commitLive((cfg) => diff.forEach(([f, v]) => setp(cfg, f.path, v)), `simulator: ${SIM_NAME[P.model]}: ` + diff.map(([f, v, o]) => `${f.label} ${fmtv(f, o)} → ${fmtv(f, v)}`).join("; "));
+        toast(`Saved as the main settings; they apply from that part's next run. <a href="${esc(r.commit.html_url)}">commit</a>`);
+      } else {
+        if (!confirm(`Save the shadow model "${P.name}"? It is only tracked on the Simulator page; it never trades.`)) return;
+        const r = await commitLive((cfg) => {
+          cfg.challengers = (cfg.challengers || []).filter((c) => c.name !== P.name).slice(-9);
+          cfg.challengers.push({ name: String(P.name).slice(0, 60), model: P.model, saved: new Date().toISOString().slice(0, 19) + "Z", params: Object.fromEntries(ok.map(([f, v]) => [f.path, v])) });
+        }, `simulator: shadow model ${String(P.name).slice(0, 60)}`);
+        toast(`Shadow model saved. <a href="${esc(r.commit.html_url)}">commit</a> · <a href="sim.html">Simulator</a>`);
+      }
+      history.replaceState(null, "", location.pathname); renderSettings(); renderSim();
+    })().catch(fail);
+  }
+  $("simb").querySelectorAll("button[data-rm]").forEach((b) => b.onclick = () => (async () => {
+    const c = C[+b.dataset.rm];
+    if (!confirm(`Remove the shadow model "${c.name}"?`)) return;
+    await commitLive((cfg) => { cfg.challengers = (cfg.challengers || []).filter((x) => x.name !== c.name); }, `simulator: remove shadow model ${c.name}`.slice(0, 200));
+    toast("Shadow model removed."); renderSim();
+  })().catch(fail));
+}
+
 // ---------------------------------------------------------------- start
 
 async function init() {
@@ -265,6 +346,7 @@ async function init() {
     if (login) { const c = await gh(`/repos/${OWNER}/${REPO}/contents/live.json?ref=main`); CFG = JSON.parse(b64decode(c.content)); SHA = c.sha; }
     else CFG = await raw("live.json");
     renderSettings();
+    renderSim();
   } catch (e) { $("setb").innerHTML = note("Couldn't load the settings: " + esc(e.message)); }
   renderRuns();
   for (const f of [renderApprovals, renderManual, renderKill, renderAlerts]) f().catch((e) => console.error(f.name, e));
