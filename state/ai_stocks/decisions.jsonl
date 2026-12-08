@@ -8,3 +8,7 @@
 {"time": "2026-12-07T15:07:34+00:00", "symbol": "TSLA", "action": "sell", "status": "executed", "reason": "stop-loss", "price": 363.95, "pnl": -0.11447688564476888}
 {"time": "2026-12-07T15:07:35+00:00", "symbol": "COST", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
 {"time": "2026-12-07T15:07:35+00:00", "symbol": "LLY", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
+{"time": "2026-12-08T15:07:33+00:00", "symbol": "LLY", "action": "buy", "status": "rejected", "reason": "$876 buys less than one share at 1,437.49", "price": 1437.49}
+{"time": "2026-12-08T15:07:33+00:00", "symbol": "META", "action": "buy", "status": "executed", "reason": "risk engine: within limits", "price": 661.63, "notional": 875.58, "confidence": 0.7}
+{"time": "2026-12-08T15:07:33+00:00", "symbol": "COST", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
+{"time": "2026-12-08T15:07:33+00:00", "symbol": "AAPL", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
