@@ -6,7 +6,7 @@ and names the one that has worked best lately.
 Books:
     spy     the stock sleeve: 24 rule settings (target volatility, trend filter, stop-loss) and the reinforcement-
             learning agent (alphaforge/rl.py) at three risk levels
-    crypto  the crypto trend sleeve: 12 settings (target volatility, max per coin)
+    crypto  the crypto trend sleeve: 12 settings (target volatility, max per coin) and its RL agent at two risk levels
 plus the live settings and any shadow models of that sleeve. (The AI desks have no Python replay yet.)
 
 This is online model selection, a full-information bandit: every setting's result follows from the same prices,
@@ -37,8 +37,9 @@ PATIENCE = 20     # trading days in a row
 SPY_KEYS = ("policy", "target_vol", "trend_filter", "stop_loss")
 SPY_MENU = ([dict(zip(SPY_KEYS, ("rule",) + v)) for v in itertools.product((0.12, 0.16, 0.20, 0.25), (True, False), (0.0, 0.08, 0.12))]
             + [{"policy": "rl", "target_vol": v, "trend_filter": False, "stop_loss": 0.0} for v in (0.16, 0.20, 0.25)])
-CRYPTO_KEYS = ("target_vol", "max_weight")
-CRYPTO_MENU = [dict(zip(CRYPTO_KEYS, v)) for v in itertools.product((0.15, 0.25, 0.35, 0.50), (0.25, 0.35, 0.50))]
+CRYPTO_KEYS = ("policy", "target_vol", "max_weight")
+CRYPTO_MENU = [dict(zip(CRYPTO_KEYS, ("rule",) + v)) for v in itertools.product((0.15, 0.25, 0.35, 0.50), (0.25, 0.35, 0.50))]
+CRYPTO_MENU += [{"policy": "rl", "target_vol": v, "max_weight": 0.35} for v in (0.25, 0.35)]
 
 
 def spy_label(p):
@@ -49,7 +50,7 @@ def spy_label(p):
 
 
 def crypto_label(p):
-    return f"{p['target_vol']:.0%} vol, max {p['max_weight']:.0%} a coin"
+    return ("RL agent, " if p.get("policy") == "rl" else "") + f"{p['target_vol']:.0%} vol, max {p['max_weight']:.0%} a coin"
 
 
 def score(r, ann=252, half_life=HALF_LIFE):
@@ -87,15 +88,21 @@ def spy_book(lc, spy, rf):
 
 
 def crypto_book(lc, prices):
+    from . import rl
     st = lc["crypto"]["strategy"]
-    now = {k: st[k] for k in CRYPTO_KEYS}
-    cands = [("live settings", now, True)] + [("shadow: " + n, {**now, **{k.split(".")[-1]: v for k, v in o.items() if k.startswith("strategy.")}}, False)
+    now = {"policy": lc["crypto"].get("policy", "rule"), "target_vol": st["target_vol"], "max_weight": st["max_weight"]}
+    cands = [("live settings", now, True)] + [("shadow: " + n, {**now, **{k.split(".")[-1]: v for k, v in o.items() if k.startswith(("strategy.", "policy"))}}, False)
                                               for n, o in _shadows(lc, "crypto", "crypto.")]
     cands += [(crypto_label(p), p, False) for p in CRYPTO_MENU]
     rows = []
     for name, p, live in cands:
-        res = backtest.run_backtest(prices, Config(**{**st, **p}))
-        rows.append(_row(name, p, live, res.returns.dropna(), 365))
+        strat = Config(**{**st, "target_vol": p["target_vol"], "max_weight": p["max_weight"]})
+        if p["policy"] == "rl":
+            f, *_, res = rl.crypto(prices, strat, strat.max_leverage)
+            r = rl.crypto_returns(f, res, strat)
+        else:
+            r = backtest.run_backtest(prices, strat).returns
+        rows.append(_row(name, p, live, r.dropna(), 365))
     return rows
 
 
@@ -136,10 +143,11 @@ def main():
     out["books"]["spy"], switches["spy"] = step(prev_books.get("spy", {}), spy_book(lc, spy, rf), out["asof"], auto, spy_label)
     from . import rl
     from .live import garch_vol
-    out["rl"] = rl.summary(spy, garch_vol(spy), {**lc["index"], "policy": "rl"})
+    out["rl"] = {"spy": rl.summary(rl.run(spy, garch_vol(spy), {**lc["index"], "policy": "rl"}))}
 
     if lc["crypto"]["enabled"]:
         cprices, _ = load_crypto(lc)
+        out["rl"]["crypto"] = rl.summary(rl.crypto(cprices, Config(**lc["crypto"]["strategy"]), lc["crypto"]["strategy"]["max_leverage"]))
         out["books"]["crypto"], switches["crypto"] = step(prev_books.get("crypto", {}), crypto_book(lc, cprices),
                                                           str(cprices.index[-1].date()), auto, crypto_label)
 
@@ -151,7 +159,9 @@ def main():
             cfg["index"].update(switches["spy"])
             done.append(f"stocks -> {spy_label(switches['spy'])}")
         if switches.get("crypto"):
-            cfg.setdefault("crypto", {}).setdefault("strategy", {}).update(switches["crypto"])
+            c = cfg.setdefault("crypto", {})
+            c["policy"] = switches["crypto"]["policy"]
+            c.setdefault("strategy", {}).update({k: switches["crypto"][k] for k in ("target_vol", "max_weight")})
             done.append(f"crypto -> {crypto_label(switches['crypto'])}")
         with open(a.config, "w", newline="\n") as f:
             f.write(json.dumps(cfg, indent=2) + "\n")
@@ -163,7 +173,9 @@ def main():
         json.dump(out, f, indent=1)
     for k, b in out["books"].items():
         print(f"{k}: leader {b['leader']} ({b['streak']}/{PATIENCE} days)")
-    print(f"RL agent today: {out['rl']['state_now']} -> {out['rl']['action_now']:g}x" + "".join(f"; switched {d}" for d in done))
+    for k, r in out["rl"].items():
+        print(f"RL agent ({k}) today: {r['state_now']} -> {r['action_now']:g}x")
+    print("".join(f"switched {d}; " for d in done) or "no switch")
 
 
 if __name__ == "__main__":

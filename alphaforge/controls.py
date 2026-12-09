@@ -31,6 +31,8 @@ CONTROLS = [
      "The trade waits until you approve it here."),
     # ---- crypto trend sleeve
     ("crypto", "crypto.enabled", "Crypto trend sleeve on", "bool", None, None, None, "Off: it stops trading (holdings stay)."),
+    ("crypto", "crypto.policy", "Who sizes the crypto book", "choice:rule|rl", None, None, None,
+     "rule: the trend model as is. rl: the reinforcement-learning agent scales the whole book (0 to 1.5x, never above 1x gross)."),
     ("crypto", "crypto.strategy.target_vol", "Target volatility", "pct", 0.05, 0.60, 0.01, "How much the sleeve may swing a year."),
     ("crypto", "crypto.strategy.max_weight", "Max per coin", "pct", 0.05, 1.00, 0.01, "Largest share of the sleeve in one coin."),
     ("crypto", "crypto.rebalance_days", "Rebalance every (days)", "int", 1, 30, 1, "How often it re-targets."),

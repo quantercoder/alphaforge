@@ -297,7 +297,7 @@ def index_step(sc, prices, broker, m, nav, positions, px, prefix, forced=False):
     if ix.get("policy") == "rl":
         from . import rl
         sp = prices[sym].dropna()
-        info = rl.summary(sp, garch_vol(sp), ix)
+        info = rl.summary(rl.run(sp, garch_vol(sp), ix))
         events.append(f"RL agent: {info['state_now']} -> holds {info['action_now']:g}x the volatility target")
     if ix.get("stop_loss") and bool(stopped(prices[sym].dropna(), ix).iloc[-1]):
         events.append(f"stop-loss: {sym} is more than {ix['stop_loss']:.0%} below its {int(ix.get('stop_lookback', 63))}-day high, holding cash")
@@ -375,6 +375,13 @@ def step_sleeve(name, sc, prices, broker, m, nav, positions, d, state_dir):
         if reb:
             alpha = signals.alpha_panel(prices, strat)
             w = backtest.targets_at(alpha, rets, len(prices) - 1, strat, current_weights(positions, nav, px))
+            if name == "crypto" and sc.get("policy") == "rl":  # the RL agent scales the whole book (alphaforge/rl.py)
+                from . import rl
+                out = rl.crypto(prices, strat, strat.max_leverage)
+                f = float(out[0].iloc[-1])
+                w = (w * f).clip(upper=strat.max_weight)
+                w = w * min(1.0, strat.max_leverage / max(w.abs().sum(), 1e-12))
+                events.append(f"RL agent: {rl.label(int(out[3][-1]))} -> {float(out[1].iloc[-1]):g}x the trend book (scale {f:.2f})")
             w = {k: round(float(v), 6) for k, v in w.items() if v and np.isfinite(v)}
             m["last_signal"], m["target"] = d, w
             events.append("generated month-end signal" if name == "equity" else "generated weekly signal")

@@ -483,10 +483,11 @@ function renderLearner(L) {
     return `<div><div class="sub">${esc(NAMES[k] || k)}: leader <b>${esc(B.leader)}</b>, ${B.streak}/${L.patience} days${sw ? ` · last switch ${esc(sw.date)} to ${esc(sw.to)}` : ""}</div>
       ${table(["Settings", "Score", "6 months", "Worst fall"], top.concat(live ? [live] : []).map(row))}</div>`;
   };
-  const R = L.rl;
-  const rl = R ? `<div class="sub">RL agent (reinforcement learning, sizes SPY)</div><p class="view">Today: <b>${esc(R.state_now)}</b> → holds <b>${R.action_now}x</b> the volatility target.</p>`
-    + table(["Market situation", "Days of experience", "It holds"], R.states.slice(0, 12).map((x) => `<tr><td class="l">${esc(x.state)}</td><td>${x.seen}</td><td>${x.holds}x</td></tr>`))
-    + note("It learns from SPY's prices which multiple of the volatility target pays best in each situation, after a risk penalty, and only moves away from 1x when its edge holds up statistically. Learning is walk-forward: its results in the Stocks table are out of sample. Experience fades over about three years.") : "";
+  const RLN = { spy: ["SPY", "the volatility target"], crypto: ["the crypto trend book", "the trend book"] };
+  const rlOne = ([k, R]) => `<div><div class="sub">RL agent: sizes ${RLN[k][0]}</div><p class="view">Today: <b>${esc(R.state_now)}</b> → <b>${R.action_now}x</b> ${RLN[k][1]}.</p>`
+    + table(["Market situation", "Days seen", "It holds"], R.states.slice(0, 10).map((x) => `<tr><td class="l">${esc(x.state)}</td><td>${x.seen}</td><td>${x.holds}x</td></tr>`)) + "</div>";
+  const rl = L.rl && L.rl.spy ? `<div class="split">${Object.entries(L.rl).map(rlOne).join("")}</div>`
+    + note("Reinforcement learning: each agent learns from the prices which multiple of its sleeve's normal position (0, 0.5, 1 or 1.5x) pays best in each market situation, after a risk penalty, and moves away from 1x only when its edge holds up statistically. Learning is walk-forward, so its results in the tables above are out of sample. Experience fades over about three years. The crypto agent reads the market from BTC.") : "";
   $("lrnb").innerHTML = `<p class="view">A sleeve switches only after its leader wins by ${L.margin} for ${L.patience} trading days in a row. Auto-switch is <b>${L.auto ? "on" : "off (recommends only; turn it on on the Control page)"}</b>. As of ${esc(L.asof)}.</p>`
     + `<div class="split">${Object.entries(L.books).map(book).join("")}</div>` + rl
     + note(`Score: Sharpe ratio over cash on real prices, recent days counting more (weight halves every ${L.half_life} trading days). Scores this close together are mostly noise, which is why it waits for a clear, lasting lead. The AI desks are not in the learner yet.`);

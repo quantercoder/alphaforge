@@ -1,5 +1,8 @@
-"""Reinforcement-learning agent for the SPY sleeve: it learns, from its own experience of SPY's prices, how much of
-the volatility-targeted position to hold in each market situation.
+"""Reinforcement-learning agents for the SPY sleeve and the crypto trend sleeve: each learns, from its own experience
+of the prices, how much of its sleeve's normal position to hold in each market situation.
+
+Crypto: the same agent, with the state read from BTC (20-day realized volatility instead of GARCH), sizing the
+trend sleeve's whole book (capped at max_leverage, 1x), applied at each weekly rebalance. Below, SPY.
 
 State, known at each close (36 states):
     trend      SPY above / below its 200-day average
@@ -46,20 +49,19 @@ def label(s):
     return f"{TREND[s // 18]}, {REGIME[s // 6 % 3]} vol, {MOM[s // 3 % 2]}, {DD[s % 3]}"
 
 
-def run(spy, vol, ix):
-    """Walk-forward. Returns (weights, actions, final table) as Series / DataFrame on spy's index."""
-    L = ix["max_leverage"]
-    base = (ix["target_vol"] / vol).clip(upper=L).values
-    s, ok = states(spy, vol)
-    ok = ok & np.isfinite(base)
-    r = spy.pct_change().values
-    n, k = len(spy), len(ACTIONS)
+def agent(market, vol, gross, unit, L, cash):
+    """The learning loop, walk-forward. market and vol set the state; gross is the plain model's exposure at each
+    close and unit[t] what one unit of it earned from t-1 to t. Returns (exposure, multiple, tables, states)."""
+    s, ok = states(market, vol)
+    gross, unit = np.asarray(gross, float), np.asarray(unit, float)
+    ok = ok & np.isfinite(gross)
+    n, k = len(market), len(ACTIONS)
     W, S1, S2 = np.zeros((36, k)), np.zeros((36, k)), np.zeros((36, k))
     decay = 0.5 ** (1 / HALF_LIFE)
-    w, a = np.full(n, np.nan), np.full(n, np.nan)
+    e, a = np.full(n, np.nan), np.full(n, np.nan)
     for t in range(n):
-        if t and ok[t - 1] and np.isfinite(r[t]):   # yesterday's choice has paid out: learn from all actions
-            x = np.minimum(L, ACTIONS * base[t - 1]) * (r[t] - CASH)
+        if t and ok[t - 1] and np.isfinite(unit[t]):   # yesterday's choice has paid out: learn from all actions
+            x = np.minimum(L, ACTIONS * gross[t - 1]) * (unit[t] - cash)
             g = x - RISK / 2 * x * x
             g = g - g[PLAIN]   # judged against the plain rule on the same day (cash has no risk, so absolute bounds favour it)
             W *= decay; S1 *= decay; S2 *= decay
@@ -67,9 +69,41 @@ def run(spy, vol, ix):
         if not ok[t]:
             continue
         i = choose(W[s[t]], S1[s[t]], S2[s[t]])
-        a[t], w[t] = ACTIONS[i], min(L, ACTIONS[i] * base[t])
-    idx = spy.index
-    return pd.Series(w, idx), pd.Series(a, idx), (W, S1, S2), s
+        a[t], e[t] = ACTIONS[i], min(L, ACTIONS[i] * gross[t])
+    idx = market.index
+    return pd.Series(e, idx), pd.Series(a, idx), (W, S1, S2), s
+
+
+def run(spy, vol, ix):
+    """SPY: the plain model holds target_vol / GARCH vol (capped) of SPY. Returns (weights, multiple, tables, states)."""
+    base = (ix["target_vol"] / vol).clip(upper=ix["max_leverage"])
+    return agent(spy, vol, base, spy.pct_change(), ix["max_leverage"], CASH)
+
+
+def crypto_vol(btc):
+    return np.log(btc).diff().rolling(20).std() * np.sqrt(365)
+
+
+def crypto(prices, strat, max_leverage=1.0):
+    """Crypto trend sleeve: the state comes from BTC (the market's leader), the plain model is the trend sleeve's own
+    backtest, and the agent scales its whole book. Returns (scale factor per day, multiple, tables, states, backtest)."""
+    from . import backtest
+    btc = prices["BTC/USD"] if "BTC/USD" in prices else prices.iloc[:, 0]
+    res = backtest.run_backtest(prices, strat)
+    g = res.weights.abs().sum(axis=1)
+    unit = res.gross_returns / g.shift(1).where(g.shift(1) > 0)
+    e, a, tables, s = agent(btc, crypto_vol(btc), g, unit, max_leverage, 0.0)   # crypto cash on Alpaca earns nothing
+    f = (e / g.where(g > 0)).fillna(a).fillna(1.0)
+    return f, a, tables, s, res
+
+
+def crypto_returns(f, res, strat):
+    """The trend sleeve's daily returns with the agent's factor applied at each rebalance and held until the next,
+    as live does; the extra trading is charged at the sleeve's cost."""
+    held = f.where(res.turnover > 0).ffill().fillna(1.0)
+    g = res.weights.abs().sum(axis=1)
+    extra = (held.diff().abs() * g.shift(1)).fillna(0) * (strat.cost_bps + strat.slippage_bps) / 1e4
+    return held.shift(1).fillna(1.0) * res.returns - extra
 
 
 def choose(W, S1, S2):
@@ -82,10 +116,11 @@ def choose(W, S1, S2):
     return int(np.argmax(lcb))
 
 
-def summary(spy, vol, ix):
-    """What the agent has learned, for the page: today's state and choice, and its choice in every state it knows."""
-    w, a, (W, S1, S2), s = run(spy, vol, ix)
+def summary(out):
+    """What the agent has learned, for the page, from run() or crypto() output: today's state and choice, and its
+    choice in every state it knows."""
+    w, a, (W, S1, S2), s = out[:4]
     rows = [{"state": label(i), "seen": int(round(W[i].max())), "holds": float(ACTIONS[choose(W[i], S1[i], S2[i])])}
             for i in range(36) if W[i].max() >= 1]
-    return {"state_now": label(int(s[-1])), "action_now": float(a.iloc[-1]), "weight_now": float(w.iloc[-1]),
+    return {"state_now": label(int(s[-1])), "action_now": float(a.iloc[-1]), "scale_now": float(w.iloc[-1]),
             "states": sorted(rows, key=lambda r: -r["seen"])}

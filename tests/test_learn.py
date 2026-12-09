@@ -53,3 +53,19 @@ def test_rl_agent_never_looks_ahead():
     pd.testing.assert_series_equal(w.iloc[:1050], w2.iloc[:1050])
     assert set(rl.run(spy, garch_vol(spy), ix)[1].dropna().unique()) <= set(rl.ACTIONS)
     assert (w.dropna() <= ix["max_leverage"] + 1e-12).all()
+
+
+def test_crypto_rl_scales_the_trend_book():
+    from alphaforge import rl
+    from alphaforge.backtest import Config
+    d = pd.date_range("2019-01-01", periods=900)
+    rng = np.random.default_rng(1)
+    prices = pd.DataFrame({c: 100 * np.exp(np.cumsum(rng.normal(0.001, 0.04, 900))) for c in ("BTC/USD", "ETH/USD", "SOL/USD")}, d)
+    strat = Config(model="trend", mode="trend", target_vol=0.25, max_weight=0.35, max_leverage=1.0, cost_bps=25,
+                   slippage_bps=10, cov_lookback=60, warmup=120, rebalance="W-FRI", ann=365)
+    f, a, _, _, res = rl.crypto(prices, strat)
+    assert set(a.dropna().unique()) <= set(rl.ACTIONS)
+    g = res.weights.abs().sum(axis=1)
+    assert ((f * g) <= 1.0 + 1e-9).all()                       # never above 1x gross
+    r = rl.crypto_returns(f, res, strat)
+    assert len(r) == len(res.returns) and np.isfinite(r).all()

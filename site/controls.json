@@ -177,6 +177,17 @@
  },
  {
   "section": "crypto",
+  "path": "crypto.policy",
+  "label": "Who sizes the crypto book",
+  "kind": "choice:rule|rl",
+  "min": null,
+  "max": null,
+  "step": null,
+  "help": "rule: the trend model as is. rl: the reinforcement-learning agent scales the whole book (0 to 1.5x, never above 1x gross).",
+  "default": null
+ },
+ {
+  "section": "crypto",
   "path": "crypto.strategy.target_vol",
   "label": "Target volatility",
   "kind": "pct",

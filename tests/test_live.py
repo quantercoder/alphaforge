@@ -419,3 +419,14 @@ def test_index_sleeve_buys_target_sells_the_rest_and_respects_the_band(tmp_path,
     assert w == pytest.approx(meta["index_w"], abs=0.02)
     r2 = run(cfg, prices, state, index_prices=spy)                        # next day: target barely moves
     assert not r2["fills"] and not any("rebalanced" in e for e in r2["events"])
+
+
+def test_crypto_rl_policy_runs_and_stays_inside_the_sleeve(tmp_path, lc):
+    stocks, coins = synthetic_prices(n_assets=12, n_days=400, seed=3)[0], _coins()
+    cfg, state = _crypto_lc(lc), str(tmp_path)
+    cfg["crypto"]["policy"] = "rl"
+    r0 = run(cfg, stocks.iloc[:-1], state, crypto_prices=coins.iloc[:-1])
+    assert any("RL agent" in e for e in r0["events"])
+    r = run(cfg, stocks, state, crypto_prices=coins)
+    coin_mv = sum(p["qty"] * coins.iloc[-1][s] for s, p in _held(state).items() if "/" in s)
+    assert 0 <= coin_mv <= r["navs"]["crypto"] + 1e-6
