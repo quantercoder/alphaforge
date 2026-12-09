@@ -685,7 +685,7 @@ def equity_page(raw, prices, bench, lc, broker, state_dir, meta, nv, account, no
     tracking = tracking_block(state_dir, "equity", prices, strat, bench, rf, 252)
     if ix:
         rule = (f"{ix['symbol']} risk-targeted: {ix['target_vol']:.0%} volatility, up to {ix['max_leverage']:g}x"
-                + (", halved below its 200-day average" if ix.get("trend_filter") else "")
+                + (", sized by the RL agent" if ix.get("policy") == "rl" else ", halved below its 200-day average" if ix.get("trend_filter") else "")
                 + (f", cash when {ix['stop_loss']:.0%} below its {int(ix.get('stop_lookback', 63))}-day high" if ix.get("stop_loss") else "")
                 + ", checked daily")
         desk.update(index_desk(ix, sc_eq, m, bench, bookp, pos, nav, risk, desk, strat))

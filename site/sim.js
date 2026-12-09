@@ -474,15 +474,22 @@ function renderShadows() {
 }
 
 function renderLearner(L) {
-  if (!L || !L.table) { $("lrnb").innerHTML = note("The learner's first scores appear after the next trading run."); return; }
-  const live = L.table.find((r) => r.live), top = L.table.filter((r) => !r.live).slice(0, 8);
+  if (!L || !L.books) { $("lrnb").innerHTML = note("The learner's first scores appear after the next trading run."); return; }
+  const NAMES = { spy: "Stocks (SPY)", crypto: "Crypto trend" };
   const row = (r) => `<tr><td class="s l">${r.live ? "<b>" + esc(r.name) + "</b>" : esc(r.name)}</td><td class="${cls(r.score)}">${r.score.toFixed(2)}</td>
-    <td class="${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="dn">${pct(r.maxdd_6m)}</td><td>${r.weight_now.toFixed(2)}x</td></tr>`;
-  const sw = (L.switches || []).slice(-1)[0];
-  $("lrnb").innerHTML = `<p class="view">Leader: <b>${esc(L.leader)}</b>. It switches only after winning by ${L.margin} for ${L.patience} trading days in a row: now <b>${L.streak}/${L.patience}</b>.
-    Auto-switch is <b>${L.auto ? "on" : "off (recommends only; turn it on on the Control page)"}</b>.${sw ? ` Last switch ${esc(sw.date)}.` : ""}</p>`
-    + table(["Settings", "Score", "6 months", "Worst fall", "SPY now"], top.concat(live ? [live] : []).map(row))
-    + note(`Score: Sharpe ratio of each setting on SPY's real prices, with recent days counting more (weight halves every ${L.half_life} trading days). As of ${esc(L.asof)}. Scores this close together are mostly noise, which is why it waits for a clear, lasting lead.`);
+    <td class="${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="dn">${pct(r.maxdd_6m)}</td></tr>`;
+  const book = ([k, B]) => {
+    const live = B.table.find((r) => r.live), top = B.table.filter((r) => !r.live).slice(0, 6), sw = (B.switches || []).slice(-1)[0];
+    return `<div><div class="sub">${esc(NAMES[k] || k)}: leader <b>${esc(B.leader)}</b>, ${B.streak}/${L.patience} days${sw ? ` · last switch ${esc(sw.date)} to ${esc(sw.to)}` : ""}</div>
+      ${table(["Settings", "Score", "6 months", "Worst fall"], top.concat(live ? [live] : []).map(row))}</div>`;
+  };
+  const R = L.rl;
+  const rl = R ? `<div class="sub">RL agent (reinforcement learning, sizes SPY)</div><p class="view">Today: <b>${esc(R.state_now)}</b> → holds <b>${R.action_now}x</b> the volatility target.</p>`
+    + table(["Market situation", "Days of experience", "It holds"], R.states.slice(0, 12).map((x) => `<tr><td class="l">${esc(x.state)}</td><td>${x.seen}</td><td>${x.holds}x</td></tr>`))
+    + note("It learns from SPY's prices which multiple of the volatility target pays best in each situation, after a risk penalty, and only moves away from 1x when its edge holds up statistically. Learning is walk-forward: its results in the Stocks table are out of sample. Experience fades over about three years.") : "";
+  $("lrnb").innerHTML = `<p class="view">A sleeve switches only after its leader wins by ${L.margin} for ${L.patience} trading days in a row. Auto-switch is <b>${L.auto ? "on" : "off (recommends only; turn it on on the Control page)"}</b>. As of ${esc(L.asof)}.</p>`
+    + `<div class="split">${Object.entries(L.books).map(book).join("")}</div>` + rl
+    + note(`Score: Sharpe ratio over cash on real prices, recent days counting more (weight halves every ${L.half_life} trading days). Scores this close together are mostly noise, which is why it waits for a clear, lasting lead. The AI desks are not in the learner yet.`);
 }
 
 // ---------------------------------------------------------------- start

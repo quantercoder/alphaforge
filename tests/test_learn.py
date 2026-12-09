@@ -31,11 +31,25 @@ def test_learner_switches_only_after_patience():
             {"name": "a", "live": True, "params": {"x": 1}, "score": 0.0}]
     st, sw = {}, None
     for i in range(learn.PATIENCE):
-        st, sw = learn.step(st, rows, f"d{i}", auto=True)
+        st, sw = learn.step(st, rows, f"d{i}", True, str)
         assert (sw is not None) == (i == learn.PATIENCE - 1)
-    st2, sw2 = learn.step(st, rows, st["asof"], auto=True)   # a re-run on the same day doesn't count again
+    st2, sw2 = learn.step(st, rows, st["asof"], True, str)   # a re-run on the same day doesn't count again
     assert st2["streak"] == st["streak"] and sw2 is None
-    st3, sw3 = learn.step({}, rows, "x", auto=False)
+    st3, sw3 = learn.step({}, rows, "x", False, str)
     assert sw3 is None and st3["streak"] == 1                # off: recommends only
     close = [{**rows[0], "score": 0.1}, rows[1]]
-    assert learn.step(st, close, "y", auto=True)[0]["streak"] == 0   # inside the margin: no streak
+    assert learn.step(st, close, "y", True, str)[0]["streak"] == 0   # inside the margin: no streak
+
+
+def test_rl_agent_never_looks_ahead():
+    from alphaforge import rl
+    from alphaforge.live import garch_vol
+    spy = _spy()
+    ix = {**IX, "policy": "rl", "stop_loss": 0.0}
+    w, a = index_weights(spy, ix)
+    bent = spy.copy()
+    bent.iloc[1050:] *= 0.5                      # a crash it cannot know about yet
+    w2, _ = index_weights(bent, ix)
+    pd.testing.assert_series_equal(w.iloc[:1050], w2.iloc[:1050])
+    assert set(rl.run(spy, garch_vol(spy), ix)[1].dropna().unique()) <= set(rl.ACTIONS)
+    assert (w.dropna() <= ix["max_leverage"] + 1e-12).all()

@@ -56,6 +56,17 @@
  },
  {
   "section": "stocks",
+  "path": "index.policy",
+  "label": "Who sizes SPY",
+  "kind": "choice:rule|rl",
+  "min": null,
+  "max": null,
+  "step": null,
+  "help": "rule: the volatility target (with the trend filter). rl: the reinforcement-learning agent (trend filter ignored).",
+  "default": null
+ },
+ {
+  "section": "stocks",
   "path": "index.stop_loss",
   "label": "Stop-loss (0 = off)",
   "kind": "pct",

@@ -15,6 +15,8 @@ CONTROLS = [
     ("stocks", "index.max_leverage", "Max leverage", "num", 0.0, 2.0, 0.05, "SPY exposure cap as a multiple of the sleeve."),
     ("stocks", "index.trend_filter", "Halve below the 200-day average", "bool", None, None, None, "Cut risk when SPY is in a downtrend."),
     ("stocks", "index.band", "Rebalance band", "pct", 0.02, 0.50, 0.01, "Only trade when the target moves this far (fewer trades)."),
+    ("stocks", "index.policy", "Who sizes SPY", "choice:rule|rl", None, None, None,
+     "rule: the volatility target (with the trend filter). rl: the reinforcement-learning agent (trend filter ignored)."),
     ("stocks", "index.stop_loss", "Stop-loss (0 = off)", "pct", 0.0, 0.30, 0.01,
      "Hold cash while SPY is this far below its recent high; buys back once it recovers to within this distance."),
     ("stocks", "index.stop_lookback", "Stop-loss: recent high over (days)", "int", 5, 252, 1, "The window for the recent high."),

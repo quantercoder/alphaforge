@@ -1,342 +1,687 @@
 {
- "asof": "2026-12-09",
- "leader": "25% vol",
- "leader_params": {
-  "target_vol": 0.25,
-  "trend_filter": false,
-  "stop_loss": 0.0
- },
- "streak": 0,
+ "auto": false,
  "patience": 20,
  "margin": 0.3,
  "half_life": 126,
- "auto": false,
- "table": [
-  {
-   "name": "25% vol",
-   "params": {
+ "books": {
+  "spy": {
+   "asof": "2026-12-09",
+   "leader": "25% vol",
+   "leader_params": {
+    "policy": "rule",
     "target_vol": 0.25,
     "trend_filter": false,
     "stop_loss": 0.0
    },
-   "live": false,
-   "score": 0.03592764709321654,
-   "ret_6m": -0.019257065948008356,
-   "maxdd_6m": -0.15585814774466722,
-   "weight_now": 1.3194012340199883
+   "streak": 0,
+   "table": [
+    {
+     "name": "25% vol",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": 0.015369596853752715,
+     "ret_6m": -0.04109114116651513,
+     "maxdd_6m": -0.1630785049051845,
+     "weight_now": 1.3194011491959017
+    },
+    {
+     "name": "RL agent, 25% vol",
+     "params": {
+      "policy": "rl",
+      "target_vol": 0.25,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": 0.015369596853752715,
+     "ret_6m": -0.04109114116651513,
+     "maxdd_6m": -0.1630785049051845,
+     "weight_now": 1.3194011491959017
+    },
+    {
+     "name": "25% vol, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": false,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": 0.010460217384961256,
+     "ret_6m": -0.04109114116651513,
+     "maxdd_6m": -0.1630785049051845,
+     "weight_now": 1.3194011491959017
+    },
+    {
+     "name": "12% vol, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": false,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.010011260504661812,
+     "ret_6m": -0.020191362306625105,
+     "maxdd_6m": -0.0907213757848353,
+     "weight_now": 0.6333125516140328
+    },
+    {
+     "name": "12% vol",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.012591069445451167,
+     "ret_6m": -0.020191362306625105,
+     "maxdd_6m": -0.0907213757848353,
+     "weight_now": 0.6333125516140328
+    },
+    {
+     "name": "RL agent, 20% vol",
+     "params": {
+      "policy": "rl",
+      "target_vol": 0.2,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.021337322829651582,
+     "ret_6m": -0.03817017867597594,
+     "maxdd_6m": -0.149838644493125,
+     "weight_now": 1.0555209193567214
+    },
+    {
+     "name": "20% vol",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.038179249567418264,
+     "ret_6m": -0.04037551716346155,
+     "maxdd_6m": -0.15246385511796423,
+     "weight_now": 1.0555209193567214
+    },
+    {
+     "name": "20% vol, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": false,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.0421369729963258,
+     "ret_6m": -0.04037551716346155,
+     "maxdd_6m": -0.15246385511796423,
+     "weight_now": 1.0555209193567214
+    },
+    {
+     "name": "25% vol, trend filter",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": true,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.04809851346204038,
+     "ret_6m": -0.03937209650605711,
+     "maxdd_6m": -0.14276156712569466,
+     "weight_now": 0.6597005745979508
+    },
+    {
+     "name": "25% vol, trend filter, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": true,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.04904367996883738,
+     "ret_6m": -0.03937209650605711,
+     "maxdd_6m": -0.14276156712569466,
+     "weight_now": 0.6597005745979508
+    },
+    {
+     "name": "RL agent, 16% vol",
+     "params": {
+      "policy": "rl",
+      "target_vol": 0.16,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.05993968372125338,
+     "ret_6m": -0.04612809105687543,
+     "maxdd_6m": -0.13757924941480804,
+     "weight_now": 0.8444167354853771
+    },
+    {
+     "name": "16% vol",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": false,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.1067708480194676,
+     "ret_6m": -0.042242963194394245,
+     "maxdd_6m": -0.12932541115905571,
+     "weight_now": 0.8444167354853771
+    },
+    {
+     "name": "live settings",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": true,
+      "stop_loss": 0.0
+     },
+     "live": true,
+     "score": -0.11338542261957309,
+     "ret_6m": -0.04366891289627306,
+     "maxdd_6m": -0.13617009505981936,
+     "weight_now": 0.5277604596783607
+    },
+    {
+     "name": "20% vol, trend filter",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": true,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.11338542261957309,
+     "ret_6m": -0.04366891289627306,
+     "maxdd_6m": -0.13617009505981936,
+     "weight_now": 0.5277604596783607
+    },
+    {
+     "name": "16% vol, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": false,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.120456015068683,
+     "ret_6m": -0.042242963194394245,
+     "maxdd_6m": -0.12932541115905571,
+     "weight_now": 0.8444167354853771
+    },
+    {
+     "name": "12% vol, trend filter",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": true,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.1208397877266928,
+     "ret_6m": -0.024994894824840408,
+     "maxdd_6m": -0.0828542982606113,
+     "weight_now": 0.3166562758070164
+    },
+    {
+     "name": "20% vol, trend filter, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": true,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.12196498660529093,
+     "ret_6m": -0.04366891289627306,
+     "maxdd_6m": -0.13617009505981936,
+     "weight_now": 0.5277604596783607
+    },
+    {
+     "name": "12% vol, trend filter, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": true,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.12532828931690296,
+     "ret_6m": -0.024994894824840408,
+     "maxdd_6m": -0.0828542982606113,
+     "weight_now": 0.3166562758070164
+    },
+    {
+     "name": "16% vol, trend filter",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": true,
+      "stop_loss": 0.0
+     },
+     "live": false,
+     "score": -0.2043429807880635,
+     "ret_6m": -0.044935459441559855,
+     "maxdd_6m": -0.11736551422002128,
+     "weight_now": 0.42220836774268855
+    },
+    {
+     "name": "16% vol, trend filter, stop 12%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": true,
+      "stop_loss": 0.12
+     },
+     "live": false,
+     "score": -0.21282649439150725,
+     "ret_6m": -0.044935459441559855,
+     "maxdd_6m": -0.11736551422002128,
+     "weight_now": 0.42220836774268855
+    },
+    {
+     "name": "25% vol, trend filter, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": true,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.24281503941941077,
+     "ret_6m": -0.05206257406663806,
+     "maxdd_6m": -0.13621029939168494,
+     "weight_now": 0.6597005745979508
+    },
+    {
+     "name": "12% vol, trend filter, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": true,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.25983233257163235,
+     "ret_6m": -0.030098461418730182,
+     "maxdd_6m": -0.08016104398855806,
+     "weight_now": 0.3166562758070164
+    },
+    {
+     "name": "25% vol, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.25,
+      "trend_filter": false,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.2855316270403092,
+     "ret_6m": -0.057488118811063416,
+     "maxdd_6m": -0.142431656303053,
+     "weight_now": 1.3194011491959017
+    },
+    {
+     "name": "20% vol, trend filter, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": true,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.28648783890996893,
+     "ret_6m": -0.053900088258830525,
+     "maxdd_6m": -0.1309077498742386,
+     "weight_now": 0.5277604596783607
+    },
+    {
+     "name": "12% vol, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.12,
+      "trend_filter": false,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.2874639646207941,
+     "ret_6m": -0.03224005707981292,
+     "maxdd_6m": -0.0829216023606465,
+     "weight_now": 0.6333125516140328
+    },
+    {
+     "name": "20% vol, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.2,
+      "trend_filter": false,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.3167624552503111,
+     "ret_6m": -0.05748148998244773,
+     "maxdd_6m": -0.13555860829431787,
+     "weight_now": 1.0555209193567214
+    },
+    {
+     "name": "16% vol, trend filter, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": true,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.3544633075327631,
+     "ret_6m": -0.05318927617083846,
+     "maxdd_6m": -0.11389998763063647,
+     "weight_now": 0.42220836774268855
+    },
+    {
+     "name": "16% vol, stop 8%",
+     "params": {
+      "policy": "rule",
+      "target_vol": 0.16,
+      "trend_filter": false,
+      "stop_loss": 0.08
+     },
+     "live": false,
+     "score": -0.3772408861221016,
+     "ret_6m": -0.05517281771636351,
+     "maxdd_6m": -0.11686941456803823,
+     "weight_now": 0.8444167354853771
+    }
+   ],
+   "switches": []
   },
-  {
-   "name": "25% vol, stop 12%",
-   "params": {
+  "crypto": {
+   "asof": "2026-12-08",
+   "leader": "25% vol, max 25% a coin",
+   "leader_params": {
     "target_vol": 0.25,
-    "trend_filter": false,
-    "stop_loss": 0.12
+    "max_weight": 0.25
    },
-   "live": false,
-   "score": 0.031454650879376475,
-   "ret_6m": -0.019257065948008356,
-   "maxdd_6m": -0.15585814774466722,
-   "weight_now": 1.3194012340199883
-  },
-  {
-   "name": "12% vol, stop 12%",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": false,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": 0.005403506089094379,
-   "ret_6m": 0.0003571962189283795,
-   "maxdd_6m": -0.0850881204789018,
-   "weight_now": 0.6333125923295944
-  },
-  {
-   "name": "12% vol",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": false,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": 0.0026267545176353493,
-   "ret_6m": 0.0003571962189283795,
-   "maxdd_6m": -0.0850881204789018,
-   "weight_now": 0.6333125923295944
-  },
-  {
-   "name": "20% vol",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": false,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.02092573285424522,
-   "ret_6m": -0.019192183669654028,
-   "maxdd_6m": -0.14507300381057364,
-   "weight_now": 1.0555209872159907
-  },
-  {
-   "name": "20% vol, stop 12%",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": false,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.02459925053036749,
-   "ret_6m": -0.019192183669654028,
-   "maxdd_6m": -0.14507300381057364,
-   "weight_now": 1.0555209872159907
-  },
-  {
-   "name": "25% vol, trend filter",
-   "params": {
-    "target_vol": 0.25,
-    "trend_filter": true,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.03681791035238889,
-   "ret_6m": -0.019049918444447367,
-   "maxdd_6m": -0.13536946467641342,
-   "weight_now": 0.6597006170099942
-  },
-  {
-   "name": "25% vol, trend filter, stop 12%",
-   "params": {
-    "target_vol": 0.25,
-    "trend_filter": true,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.03769021005066821,
-   "ret_6m": -0.019049918444447367,
-   "maxdd_6m": -0.13536946467641342,
-   "weight_now": 0.6597006170099942
-  },
-  {
-   "name": "16% vol",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": false,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.0917413580238416,
-   "ret_6m": -0.021720467204748073,
-   "maxdd_6m": -0.12466652449715265,
-   "weight_now": 0.8444167897727926
-  },
-  {
-   "name": "live settings",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": true,
-    "stop_loss": 0.0
-   },
-   "live": true,
-   "score": -0.1039260850390503,
-   "ret_6m": -0.023730228935072373,
-   "maxdd_6m": -0.12863996330633365,
-   "weight_now": 0.5277604936079954
-  },
-  {
-   "name": "20% vol, trend filter",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": true,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.1039260850390503,
-   "ret_6m": -0.023730228935072373,
-   "maxdd_6m": -0.12863996330633365,
-   "weight_now": 0.5277604936079954
-  },
-  {
-   "name": "16% vol, stop 12%",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": false,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.10522739379996612,
-   "ret_6m": -0.021720467204748073,
-   "maxdd_6m": -0.12466652449715265,
-   "weight_now": 0.8444167897727926
-  },
-  {
-   "name": "12% vol, trend filter",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": true,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.11197453468906747,
-   "ret_6m": -0.005148959769903372,
-   "maxdd_6m": -0.07717363236251251,
-   "weight_now": 0.3166562961647972
-  },
-  {
-   "name": "20% vol, trend filter, stop 12%",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": true,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.11244379183658819,
-   "ret_6m": -0.023730228935072373,
-   "maxdd_6m": -0.12863996330633365,
-   "weight_now": 0.5277604936079954
-  },
-  {
-   "name": "12% vol, trend filter, stop 12%",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": true,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.11641334530706972,
-   "ret_6m": -0.005148959769903372,
-   "maxdd_6m": -0.07717363236251251,
-   "weight_now": 0.3166562961647972
-  },
-  {
-   "name": "16% vol, trend filter",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": true,
-    "stop_loss": 0.0
-   },
-   "live": false,
-   "score": -0.195541416212167,
-   "ret_6m": -0.025257619676101073,
-   "maxdd_6m": -0.1126446667548775,
-   "weight_now": 0.4222083948863963
-  },
-  {
-   "name": "16% vol, trend filter, stop 12%",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": true,
-    "stop_loss": 0.12
-   },
-   "live": false,
-   "score": -0.20397474301882312,
-   "ret_6m": -0.025257619676101073,
-   "maxdd_6m": -0.1126446667548775,
-   "weight_now": 0.4222083948863963
-  },
-  {
-   "name": "25% vol, trend filter, stop 8%",
-   "params": {
-    "target_vol": 0.25,
-    "trend_filter": true,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.2310134655573799,
-   "ret_6m": -0.03200688869716284,
-   "maxdd_6m": -0.127318438165124,
-   "weight_now": 0.6597006170099942
-  },
-  {
-   "name": "12% vol, trend filter, stop 8%",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": true,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.2507205542798368,
-   "ret_6m": -0.010355593720000944,
-   "maxdd_6m": -0.07292978075174261,
-   "weight_now": 0.3166562961647972
-  },
-  {
-   "name": "25% vol, stop 8%",
-   "params": {
-    "target_vol": 0.25,
-    "trend_filter": false,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.26228486850867117,
-   "ret_6m": -0.03602512047575335,
-   "maxdd_6m": -0.13360278090230338,
-   "weight_now": 1.3194012340199883
-  },
-  {
-   "name": "12% vol, stop 8%",
-   "params": {
-    "target_vol": 0.12,
-    "trend_filter": false,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.271043551084639,
-   "ret_6m": -0.011942280878915024,
-   "maxdd_6m": -0.07571157582423893,
-   "weight_now": 0.6333125923295944
-  },
-  {
-   "name": "20% vol, trend filter, stop 8%",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": true,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.27671905312017786,
-   "ret_6m": -0.03417310169802379,
-   "maxdd_6m": -0.12187926624380707,
-   "weight_now": 0.5277604936079954
-  },
-  {
-   "name": "20% vol, stop 8%",
-   "params": {
-    "target_vol": 0.2,
-    "trend_filter": false,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.2975853673874125,
-   "ret_6m": -0.036673244668739,
-   "maxdd_6m": -0.12657765103421992,
-   "weight_now": 1.0555209872159907
-  },
-  {
-   "name": "16% vol, trend filter, stop 8%",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": true,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.3454218301877264,
-   "ret_6m": -0.03368018000012618,
-   "maxdd_6m": -0.10768433108448239,
-   "weight_now": 0.4222083948863963
-  },
-  {
-   "name": "16% vol, stop 8%",
-   "params": {
-    "target_vol": 0.16,
-    "trend_filter": false,
-    "stop_loss": 0.08
-   },
-   "live": false,
-   "score": -0.3595059177061673,
-   "ret_6m": -0.034777998176189096,
-   "maxdd_6m": -0.11067408649662824,
-   "weight_now": 0.8444167897727926
+   "streak": 0,
+   "table": [
+    {
+     "name": "25% vol, max 25% a coin",
+     "params": {
+      "target_vol": 0.25,
+      "max_weight": 0.25
+     },
+     "live": false,
+     "score": -0.4540902548577349,
+     "ret_6m": 0.03673952638818867,
+     "maxdd_6m": -0.22392446691350565
+    },
+    {
+     "name": "live settings",
+     "params": {
+      "target_vol": 0.25,
+      "max_weight": 0.35
+     },
+     "live": true,
+     "score": -0.4895608243528801,
+     "ret_6m": 0.04276219724000074,
+     "maxdd_6m": -0.23067348456874048
+    },
+    {
+     "name": "25% vol, max 35% a coin",
+     "params": {
+      "target_vol": 0.25,
+      "max_weight": 0.35
+     },
+     "live": false,
+     "score": -0.4895608243528801,
+     "ret_6m": 0.04276219724000074,
+     "maxdd_6m": -0.23067348456874048
+    },
+    {
+     "name": "15% vol, max 25% a coin",
+     "params": {
+      "target_vol": 0.15,
+      "max_weight": 0.25
+     },
+     "live": false,
+     "score": -0.49052707468176304,
+     "ret_6m": 0.032753641061241234,
+     "maxdd_6m": -0.142759510359317
+    },
+    {
+     "name": "35% vol, max 35% a coin",
+     "params": {
+      "target_vol": 0.35,
+      "max_weight": 0.35
+     },
+     "live": false,
+     "score": -0.5288307605184561,
+     "ret_6m": 0.019797964399477896,
+     "maxdd_6m": -0.30420637634342984
+    },
+    {
+     "name": "35% vol, max 25% a coin",
+     "params": {
+      "target_vol": 0.35,
+      "max_weight": 0.25
+     },
+     "live": false,
+     "score": -0.5309588203817723,
+     "ret_6m": -0.0012360410552910706,
+     "maxdd_6m": -0.28820521171435376
+    },
+    {
+     "name": "15% vol, max 50% a coin",
+     "params": {
+      "target_vol": 0.15,
+      "max_weight": 0.5
+     },
+     "live": false,
+     "score": -0.5569236410216577,
+     "ret_6m": 0.028405707293601923,
+     "maxdd_6m": -0.14468609954300693
+    },
+    {
+     "name": "25% vol, max 50% a coin",
+     "params": {
+      "target_vol": 0.25,
+      "max_weight": 0.5
+     },
+     "live": false,
+     "score": -0.5586029554393216,
+     "ret_6m": 0.03585107013933131,
+     "maxdd_6m": -0.23099194205672957
+    },
+    {
+     "name": "15% vol, max 35% a coin",
+     "params": {
+      "target_vol": 0.15,
+      "max_weight": 0.35
+     },
+     "live": false,
+     "score": -0.5592820949406745,
+     "ret_6m": 0.0285514190665348,
+     "maxdd_6m": -0.14448525423414493
+    },
+    {
+     "name": "35% vol, max 50% a coin",
+     "params": {
+      "target_vol": 0.35,
+      "max_weight": 0.5
+     },
+     "live": false,
+     "score": -0.639455854614569,
+     "ret_6m": 0.0027767283791257924,
+     "maxdd_6m": -0.309850939339284
+    },
+    {
+     "name": "50% vol, max 25% a coin",
+     "params": {
+      "target_vol": 0.5,
+      "max_weight": 0.25
+     },
+     "live": false,
+     "score": -0.6518969031794012,
+     "ret_6m": -0.04124825474481175,
+     "maxdd_6m": -0.319624104148974
+    },
+    {
+     "name": "50% vol, max 35% a coin",
+     "params": {
+      "target_vol": 0.5,
+      "max_weight": 0.35
+     },
+     "live": false,
+     "score": -0.741775692336562,
+     "ret_6m": -0.04914638008193917,
+     "maxdd_6m": -0.35526196222582673
+    },
+    {
+     "name": "50% vol, max 50% a coin",
+     "params": {
+      "target_vol": 0.5,
+      "max_weight": 0.5
+     },
+     "live": false,
+     "score": -0.9217019279306503,
+     "ret_6m": -0.08521734427837058,
+     "maxdd_6m": -0.3745485762848113
+    }
+   ],
+   "switches": []
   }
- ],
- "switches": []
+ },
+ "asof": "2026-12-09",
+ "rl": {
+  "state_now": "below 200d, stressed vol, 20d down, 5-10% off",
+  "action_now": 1.0,
+  "weight_now": 1.0555209193567214,
+  "states": [
+   {
+    "state": "above 200d, normal vol, 20d up, <5% off high",
+    "seen": 396,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, calm vol, 20d up, <5% off high",
+    "seen": 159,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, normal vol, 20d down, <5% off high",
+    "seen": 119,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, stressed vol, 20d up, <5% off high",
+    "seen": 64,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, stressed vol, 20d down, >10% off",
+    "seen": 42,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, stressed vol, 20d down, 5-10% off",
+    "seen": 41,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, stressed vol, 20d down, <5% off high",
+    "seen": 31,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, stressed vol, 20d down, 5-10% off",
+    "seen": 30,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, normal vol, 20d down, 5-10% off",
+    "seen": 19,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d down, 5-10% off",
+    "seen": 15,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, calm vol, 20d down, <5% off high",
+    "seen": 12,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d up, <5% off high",
+    "seen": 10,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, stressed vol, 20d up, 5-10% off",
+    "seen": 8,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, stressed vol, 20d up, >10% off",
+    "seen": 8,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d up, >10% off",
+    "seen": 6,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d down, >10% off",
+    "seen": 6,
+    "holds": 1.0
+   },
+   {
+    "state": "above 200d, stressed vol, 20d up, 5-10% off",
+    "seen": 5,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d up, 5-10% off",
+    "seen": 5,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, calm vol, 20d up, <5% off high",
+    "seen": 4,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, normal vol, 20d down, <5% off high",
+    "seen": 2,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, stressed vol, 20d down, <5% off high",
+    "seen": 2,
+    "holds": 1.0
+   },
+   {
+    "state": "below 200d, calm vol, 20d down, 5-10% off",
+    "seen": 1,
+    "holds": 1.0
+   }
+  ]
+ }
 }
