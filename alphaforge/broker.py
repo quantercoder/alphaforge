@@ -11,6 +11,7 @@ Crypto symbols use Alpaca's pair format everywhere ("BTC/USD").
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -247,6 +248,37 @@ class AlpacaBroker:
             dup = "client_order_id" in str(e) and "unique" in str(e)
             return {**base, "status": "duplicate" if dup else "error", "error": str(e)[:300]}
         return {**base, "status": o.get("status", "submitted"), "id": o.get("id")}
+
+    def open_orders(self):
+        """Open orders, with their type and stop price."""
+        return [{**self._order(o), "type": o.get("type"), "stop": _f(o.get("stop_price"))}
+                for o in self._req("GET", "/v2/orders?status=open&limit=500") or []]
+
+    def cancel(self, order_id, wait=10):
+        """Cancel one order and wait (up to `wait` s) until Alpaca releases the shares it held."""
+        try:
+            self._req("DELETE", f"/v2/orders/{order_id}")
+        except RuntimeError as e:
+            if "422" not in str(e):  # 422: already filled or canceled
+                raise
+        for _ in range(wait):
+            if self._req("GET", f"/v2/orders/{order_id}")["status"] in ("canceled", "filled", "expired", "rejected"):
+                return
+            time.sleep(1)
+
+    def submit_stop(self, symbol, qty, stop, client_id, last):
+        """A resting sell stop for whole shares at Alpaca (good till canceled), so the stop holds even when our runs
+        don't, and fills at the open after an overnight gap. It is a trailing stop with a dollar trail of last - stop:
+        trailing stops are exempt from Alpaca's wash-trade protection, which rejects every new buy of a symbol while a
+        plain sell stop rests on it. Its stop starts at `stop` and rises with the price until the caller re-anchors it.
+        Stocks only: Alpaca has no trailing stops for crypto (and a crypto stop-limit would block other buys)."""
+        body = {"symbol": symbol, "side": "sell", "time_in_force": "gtc", "client_order_id": client_id,
+                "qty": str(int(qty)), "type": "trailing_stop", "trail_price": f"{max(last - stop, 0.01):.2f}"}
+        try:
+            o = self._req("POST", "/v2/orders", body)
+        except RuntimeError as e:
+            return {"symbol": symbol, "qty": -qty, "status": "error", "error": str(e)[:300], "client_id": client_id}
+        return {"symbol": symbol, "qty": -qty, "status": o.get("status", "submitted"), "id": o.get("id"), "client_id": client_id}
 
     def save(self):
         pass  # state lives at the broker

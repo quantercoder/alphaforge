@@ -57,6 +57,9 @@ def sector(sym):
     return EQUITY.get(sym, (None, "Crypto" if sym in CRYPTO else "Other"))[1]
 
 
+YAHOO_ALIAS = {"UNI/USD": "UNI7083-USD"}   # Yahoo's UNI-USD is another token
+
+
 def yahoo(sym):
     """Alpaca crypto pair -> Yahoo symbol (BTC/USD -> BTC-USD); equities unchanged."""
-    return sym.replace("/", "-")
+    return YAHOO_ALIAS.get(sym, sym.replace("/", "-"))

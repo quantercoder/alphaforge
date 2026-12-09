@@ -45,6 +45,7 @@ AI_DEFAULTS = {
     "daily_loss_limit": 0.03,      # pot down 3% on the UTC day: no new buys until tomorrow
     "max_drawdown_halt": 0.25,     # pot 25% below its peak: sell everything and halt (state/KILL_AI)
     "cooldown_days": 3,            # no re-entry in a coin for 3 days after a stop-loss
+    "broker_stops": False,         # stocks only (see AI_STOCK_DEFAULTS); a resting crypto stop blocks the trend sleeve's buys
     "min_order": 25,
     "fee": 0.0025,                 # Alpaca takes crypto fees in coin; the pot's quantity is net of it
     # what makes a buy high-risk (any one sends it to the approval queue)
@@ -65,6 +66,8 @@ AI_STOCK_DEFAULTS = {
     "fee": 0.0,
     "approve_vol": 0.60,           # stocks swing less than coins: ask above 60% a year
     "analyze_hour_utc": 15,        # after the US open
+    "broker_stops": True,          # keep each stop as a resting order at Alpaca too: fills at the open after a gap,
+                                   # and if our hourly runs stop
 }
 
 # same analyst and risk engine, separate pots: state/<kind>/, state/KILL_<KIND>, site/<kind>.json
@@ -428,7 +431,49 @@ class Desk:
         except Exception:
             return set()
 
+    def stops(self):
+        """This desk's resting stop orders at the broker, by symbol ({} when the broker has none)."""
+        if not hasattr(self.broker, "submit_stop") or not self.ac.get("broker_stops", True):
+            return {}
+        pre = DESKS[self.kind]["prefix"]
+        return {o["symbol"]: o for o in self.broker.open_orders()
+                if (o.get("client_id") or "").startswith(pre) and (o.get("client_id") or "").endswith("-st")}
+
+    def sync_stops(self, L, px):
+        """One resting stop per position at its stop price, for the pot's quantity; stale ones replaced or removed.
+        Runs hourly, so the broker holds the stop between runs, through gaps, and if GitHub is down. The order is a
+        trailing stop (see AlpacaBroker.submit_stop) whose stop rises with the price, so each run puts it back on
+        the desk's fixed stop when it has drifted more than 0.5% above (between runs it can only be tighter)."""
+        if not hasattr(self.broker, "submit_stop") or not self.ac.get("broker_stops", True):
+            return
+        try:
+            open_ = self.stops()
+        except Exception as e:  # noqa: BLE001 - exits still run hourly; say so
+            self.alerts.append(f"{self.kind}: could not read stop orders: {e}"[:300])
+            return
+        held = self.broker.positions()
+        for s, pos in self.book["positions"].items():
+            q = min(L["qty"].get(s, 0.0), held.get(s, {}).get("qty", 0.0))
+            q = math.trunc(q * 1e9) / 1e9 if self.crypto else math.floor(q + 1e-9)
+            o = open_.pop(s, None)
+            if o and abs(abs(o["qty"]) - q) < 1e-9 and o.get("stop") and abs(o["stop"] / pos["stop"] - 1) < 5e-3:
+                continue  # already right
+            if o:
+                self.broker.cancel(o["id"])
+            if q > 0 and px.get(s, 0) > pos["stop"]:  # at or below the stop, the hourly exit sells it
+                cid = f"{DESKS[self.kind]['prefix']}{_now():%Y-%m-%d-%H%M}-{s.replace('/', '')}-st"
+                f = self.broker.submit_stop(s, q, pos["stop"], cid, px[s])
+                if f["status"] in ("error", "rejected"):
+                    self.alerts.append(f"{self.kind}: stop order for {s} failed: {f.get('error', '')}"[:300])
+                else:
+                    pos["stop_order"] = f.get("id")
+        for o in open_.values():  # a stop for a position the desk no longer holds
+            self.broker.cancel(o["id"])
+
     def sell_all(self, s, qty, px, tag, why):
+        o = self.stops().get(s)
+        if o:  # the resting stop holds the shares: release them first
+            self.broker.cancel(o["id"])
         held = self.broker.positions().get(s, {}).get("qty", 0.0)
         q = math.trunc(min(qty, held) * 1e9) / 1e9  # never more than the account holds
         f = self.order(s, -q, px, tag) if q > 0 else None
@@ -476,7 +521,13 @@ class Desk:
                                              "target": px[s] * (1 + ac["take_profit"]), "thesis": "adopted from the ledger"}
         waiting = self.open_buys()  # bought but not filled yet (a stock order placed while the market is closed)
         for s in [s for s in self.book["positions"] if s not in L["qty"] and s not in waiting]:
-            self.book["positions"].pop(s)  # sold outside this run (or by hand)
+            pos = self.book["positions"].pop(s)  # sold outside this run: by the broker's stop, or by hand
+            hit = [f for f in self.broker.fills(pos["opened"]) if f["symbol"] == s and _cid(f).endswith("-st")]
+            if hit:
+                p = float(hit[-1]["price"])
+                self.decide(s, "sell", "executed", "stop-loss (resting order at the broker)", price=p,
+                            pnl=p / pos["entry"] - 1 if pos.get("entry") else None)
+                self.book["cooldown"][s] = (now + timedelta(days=ac["cooldown_days"])).date().isoformat()
 
         hw = self.book["high_water"] = max(self.book.get("high_water") or nav, nav)
         day = now.date().isoformat()
@@ -544,6 +595,7 @@ class Desk:
             else:
                 self.analyze(px, L, nav, exposure, blocked, client)
         L, exposure, nav = self.state(px)
+        self.sync_stops(L, px)
         self.book.update({"nav": nav, "exposure": exposure, "drawdown": dd, "halted": halted, "last_run": _iso()})
         self.save()
         return self.log, self.alerts

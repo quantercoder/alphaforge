@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # point-in-time macro features for the market forecast
     steps:
@@ -34,11 +34,14 @@ jobs:
       - name: Build the Multi-Asset page
         run: python -m alphaforge.multiasset
 
+      - name: Backtest the AI desks (site/aitest.json)
+        run: python -m alphaforge.aitest || echo "::warning::the AI desk backtest failed; the page keeps the last copy"
+
       - name: Commit the Lab data
         run: |
           git config user.name "alphaforge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/lab.json docs/RESEARCH_4.md site/multiasset.json docs/RESEARCH_9.md
+          git add site/lab.json docs/RESEARCH_4.md site/multiasset.json docs/RESEARCH_9.md site/aitest.json
           if ! git diff --cached --quiet; then
             git commit -m "lab: $(date -u +%F)"
             git pull --rebase -q && git push

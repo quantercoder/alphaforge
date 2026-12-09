@@ -204,3 +204,92 @@ def test_unfilled_buy_stays_in_the_book(env, monkeypatch):
     broker.orders = lambda limit=50: []
     desk.run()
     assert "TSLA" not in desk.book["positions"]      # no fill and no open order: gone
+
+
+class StopBroker(SimBroker):
+    """SimBroker plus Alpaca's resting stop orders: fills them when the price is at or below the stop."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.resting, self.n = {}, 0
+
+    def open_orders(self):
+        return list(self.resting.values())
+
+    def submit_stop(self, symbol, qty, stop, client_id, last):
+        assert last > stop
+        self.n += 1
+        o = {"id": f"o{self.n}", "symbol": symbol, "qty": -qty, "stop": stop, "client_id": client_id, "status": "new"}
+        self.resting[o["id"]] = o
+        return o
+
+    def cancel(self, order_id, wait=0):
+        self.resting.pop(order_id, None)
+
+    def trigger(self, symbol, price):
+        for o in [o for o in self.resting.values() if o["symbol"] == symbol and price <= o["stop"]]:
+            self.resting.pop(o["id"])
+            self.submit(symbol, o["qty"], price, client_id=o["client_id"])
+
+
+def test_broker_stops_rest_at_the_broker(env, monkeypatch):
+    lc, _, px, state = env
+    import os
+    broker = StopBroker(os.path.join(state, "b.json"), 100_000, slippage_bps=0, commission_bps=0)
+    lc["ai"]["broker_stops"] = True        # the code path is the stock desk's (crypto keeps them off by default)
+    desk = ai_agent.Desk(lc, broker, state)
+    desk.run(analyze=True, client=fake_client([idea("BTC/USD")]))
+    (o,) = broker.open_orders()                                   # one resting stop for the new position
+    pos = desk.book["positions"]["BTC/USD"]
+    q = ai_agent.ledger(broker, lc)["qty"]["BTC/USD"]
+    assert o["symbol"] == "BTC/USD" and o["stop"] == pytest.approx(pos["stop"]) and -o["qty"] == pytest.approx(q, rel=1e-6)
+    assert o["client_id"].startswith("ai-") and o["client_id"].endswith("-st")
+
+    ai_agent.Desk(lc, broker, state).run()                       # nothing changed: the same order stays
+    assert [x["id"] for x in broker.open_orders()] == [o["id"]]
+
+    broker.trigger("BTC/USD", pos["stop"] * 0.99)                # price gaps below the stop between runs
+    d = ai_agent.Desk(lc, broker, state)
+    d.run()
+    assert "BTC/USD" not in d.book["positions"] and "BTC/USD" in d.book["cooldown"]
+    assert any(x["reason"].startswith("stop-loss (resting") for x in d.log)
+    assert broker.open_orders() == [] and ai_agent.ledger(broker, lc)["qty"] == {}
+
+
+def test_desk_sell_cancels_its_stop_first(env, monkeypatch):
+    lc, _, px, state = env
+    import os
+    broker = StopBroker(os.path.join(state, "b.json"), 100_000, slippage_bps=0, commission_bps=0)
+    lc["ai"]["broker_stops"] = True
+    desk = ai_agent.Desk(lc, broker, state)
+    desk.run(analyze=True, client=fake_client([idea("BTC/USD")]))
+    assert broker.open_orders()
+    d = ai_agent.Desk(lc, broker, state)
+    d.run(analyze=True, client=fake_client([idea("BTC/USD", "exit")]))
+    assert "BTC/USD" not in d.book["positions"] and broker.open_orders() == []
+
+
+def test_crypto_desk_keeps_stops_off_the_broker(env):
+    lc, _, px, state = env
+    import os
+    broker = StopBroker(os.path.join(state, "b.json"), 100_000, slippage_bps=0, commission_bps=0)
+    ai_agent.Desk(lc, broker, state).run(analyze=True, client=fake_client([idea("BTC/USD")]))
+    assert broker.open_orders() == []      # a resting crypto stop would block the trend sleeve's buys (wash-trade rule)
+    assert ai_agent.load({}, "ai_stocks")["broker_stops"] is True
+
+
+def test_backtest_replays_the_live_desk():
+    from alphaforge import aitest
+    idx = pd.bdate_range("2023-01-02", periods=260)
+    rng = np.random.default_rng(4)
+    syms = ["NVDA", "MSFT", "AAPL"]
+    trend = np.linspace(0, 0.6, 260)[:, None]
+    close = pd.DataFrame(100 * np.exp(trend + np.cumsum(rng.normal(0, 0.01, (260, 3)), axis=0)), idx, syms)
+    vol = close * 0 + 1e6
+    nav, fills, decisions, halted = aitest.replay("ai_stocks", close, vol, {"universe": syms})
+    assert nav.iloc[0] == pytest.approx(10_000) and len(nav) == 260 - 90
+    assert fills and all(f["client_id"].startswith("ais-") for f in fills)       # the live desk's own orders
+    assert all(float(f["qty"]).is_integer() for f in fills)                       # whole shares
+    assert nav.iloc[-1] > 10_000 and halted is None                               # a steady uptrend pays
+    qty, cash = ai_agent.ledger_from_fills(fills, 10_000, 0.0, "ais-")
+    assert cash + sum(q * close[s].iloc[-1] for s, q in qty.items()) == pytest.approx(nav.iloc[-1], rel=1e-6)

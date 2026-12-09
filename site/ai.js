@@ -106,7 +106,7 @@ function renderRules() {
     ["Drawdown halt", `${pct(R.max_drawdown_halt, 0, false)} below peak: sell all, halt`], ["Cooldown", `${R.cooldown_days} days after a stop-loss`],
   ];
   $("rulb").innerHTML = table(["Rule", "Setting"], rows.map(([a, b]) => `<tr><td class="l">${a}</td><td class="l">${b}</td></tr>`))
-    + note(`Change any of these on the <a href="control.html">Control</a> page (or in <code>live.json</code> under <code>"${KIND}"</code>). Size = pot × risk per trade ÷ stop-loss × confidence, then capped per coin, by the invested limit and by cash. ${KIND === "ai" ? "Stops are checked every hour (Alpaca has no stop orders for crypto), so a fast move can fill past the stop." : "Stops, targets and the daily analysis run hourly in US market hours (14:30-20:00 UTC on weekdays), so a gap at the open can fill past the stop. Whole shares only."}`);
+    + note(`Change any of these on the <a href="control.html">Control</a> page (or in <code>live.json</code> under <code>"${KIND}"</code>). Size = pot × risk per trade ÷ stop-loss × confidence, then capped per coin, by the invested limit and by cash. ${KIND === "ai" ? "Stops are checked every hour (Alpaca has no stop orders for crypto), so a fast move can fill past the stop." : "Targets and the daily analysis run hourly in US market hours (14:30-20:00 UTC on weekdays). Each stop also rests at Alpaca as an order, so it fills at the open after an overnight gap and works even if the hourly runs stop. Whole shares only."}`);
 }
 
 function renderChart() {
@@ -123,6 +123,22 @@ function renderChart() {
     chart.addLineSeries({ color: css("--blue"), lineWidth: 1, title: `${A.bench_name} buy & hold` }).setData([...seen].map(([t, v]) => ({ time: t, value: v })));
   }
   chart.timeScale().fitContent();
+}
+
+function renderBacktest(B) {
+  if (!B) { $("btb").innerHTML = note("The backtest appears after the next Lab run (weekdays, 12:30 UTC)."); return; }
+  const S = B.stats, T = B.trades, row = (n, x) => `<tr><td class="s l">${n}</td><td class="${cls(x.cagr)}">${pct(x.cagr)}</td><td>${num(x.sharpe) ? x.sharpe.toFixed(2) : "–"}</td><td class="dn">${pct(x.maxdd, 0)}</td><td>${pct(x.vol, 0, false)}</td><td class="${cls(x.total)}">${pct(x.total, 0)}</td></tr>`;
+  $("btsub").textContent = `${B.start} to ${B.end}, live settings`;
+  $("btb").innerHTML = table(["", "A year", "Sharpe", "Worst fall", "Volatility", "Total"], [row(`${esc(B.label)} (rules)`, S.desk), row(`${esc(B.bench_name)} buy & hold`, S.bench), row(`All ${B.universe.length} ${NOUN}s, equal weight`, S.equal)])
+    + `<p class="view">${T.n} trades, ${pct(T.win_rate, 0, false)} winners, average ${pct(T.avg)} (wins ${pct(T.avg_win)}, losses ${pct(T.avg_loss)}), held ${fmt(T.avg_days, 0)} days on average. Exits: ${T.by_exit.cx} trend broke, ${T.by_exit.mh} max hold, ${T.by_exit.tp} take-profit, ${T.by_exit.sl} stop-loss${T.by_exit.kl ? `, ${T.by_exit.kl} halt` : ""}.${B.halted ? ` <b class="dn">The drawdown halt fired on ${esc(B.halted)} and stopped it.</b>` : ""}</p>`
+    + note(`The live desk code (rule analyst and risk engine) run on every day's close since ${esc(B.start)}, filled at that close plus slippage, every flagged buy approved a day late. Limits: stops are checked at the close only (live checks hourly); today's ${NOUN} list is used throughout, which flatters the result (survivorship: today's winners); the desk is mostly in cash, so compare risk as well as return. Claude as the analyst can't be replayed.`);
+  const el = $("btc");
+  if (!window.LightweightCharts) return;
+  const ch = LightweightCharts.createChart(el, { layout: { background: { color: "transparent" }, textColor: css("--dim"), fontFamily: "IBM Plex Mono" },
+    grid: { vertLines: { visible: false }, horzLines: { color: css("--rule") } }, rightPriceScale: { borderVisible: false, mode: 1 }, timeScale: { borderVisible: false }, autoSize: true });
+  const C = B.curve, line = (k, color, title, w) => ch.addLineSeries({ color, lineWidth: w, title }).setData(C.dates.map((d, i) => ({ time: d, value: C[k][i] })));
+  line("desk", css("--amber"), B.label, 2); line("bench", css("--blue"), B.bench_name, 1); line("equal", css("--dim"), "equal weight", 1);
+  ch.timeScale().fitContent();
 }
 
 async function load() {
@@ -144,6 +160,8 @@ load().then((d) => {
   for (const f of [renderStrip, renderAlpaca, renderPending, renderPositions, renderTheses, renderLog, renderRules, renderChart]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
+  fetch("aitest.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null)
+    .then((T) => { try { renderBacktest(T && T[KIND]); } catch (e) { console.error("renderBacktest", e); } });
 }).catch((e) => { $("lstrip").innerHTML = note("This desk hasn't published data yet: it appears after its first hourly run."); console.error(e); });
 $(`d-${KIND}`).classList.add("on");
 tick();

@@ -301,6 +301,7 @@ AI = '''<!doctype html>
   <section class="p" id="aipen"><h2><span>Waiting for your approval</span><small>high-risk buys</small></h2><div class="body" id="penb"></div></section>
   <section class="p" id="aipos"><h2><span>Open positions <span class="tag d">DATA</span></span><small>stops and targets checked hourly</small></h2><div class="body" id="posb"></div></section>
   <section class="p" id="ainav"><h2><span id="navtitle">AI pot vs benchmark <span class="tag d">DATA</span></span><small>both start at the budget</small></h2><div class="chart" id="navc" style="height:260px"></div></section>
+  <section class="p" id="aibt"><h2><span>Backtest: these rules on history <span class="tag m">MODEL</span></span><small id="btsub">the live desk code, replayed day by day</small></h2><div class="body" id="btb"></div><div class="chart" id="btc" style="height:220px"></div></section>
   <section class="p" id="aiths"><h2><span>Analyst's latest theses <span class="tag m">MODEL</span></span><small id="thsub"></small></h2><div class="body" id="thb"></div></section>
   <section class="p" id="airul"><h2><span>Your controls</span><small id="rulsub"></small></h2><div class="body" id="rulb"></div></section>
   <section class="p" id="ailog"><h2><span>Decision log</span><small>every buy, sell, approval and rejection</small></h2><div class="body" id="logb"></div></section>
