@@ -10,7 +10,7 @@
    "thesis": "HD is +2.8% vs its 20-day and +10.8% vs its 50-day average, +9.8% over 30 days, RSI 65. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (322.8)",
    "approved_by": null,
-   "stop_order": "edba6fb4-d58a-4427-8f21-a80ab5dc649a"
+   "stop_order": "7cb01a7e-77b2-4705-b089-0d2afe1f5911"
   },
   "V": {
    "entry": 431.15,
@@ -63,11 +63,11 @@
   "nav_open": 10008.769999999999
  },
  "note": null,
- "nav": 10010.519999999999,
- "exposure": 2910.4900000000002,
- "drawdown": -0.0018521112822242891,
+ "nav": 10006.099999999999,
+ "exposure": 2906.0699999999997,
+ "drawdown": -0.002292829013983755,
  "halted": false,
- "last_run": "2026-12-09T16:12:19+00:00",
+ "last_run": "2026-12-09T18:07:53+00:00",
  "vol": {
   "MSFT": 0.38074887448454836,
   "NFLX": 0.30491032894961073,
