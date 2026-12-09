@@ -12,3 +12,6 @@
 {"time": "2026-12-08T15:07:33+00:00", "symbol": "META", "action": "buy", "status": "executed", "reason": "risk engine: within limits", "price": 661.63, "notional": 875.58, "confidence": 0.7}
 {"time": "2026-12-08T15:07:33+00:00", "symbol": "COST", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
 {"time": "2026-12-08T15:07:33+00:00", "symbol": "AAPL", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
+{"time": "2026-12-09T16:07:42+00:00", "symbol": "AMZN", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
+{"time": "2026-12-09T16:07:42+00:00", "symbol": "LLY", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
+{"time": "2026-12-09T16:07:42+00:00", "symbol": "AAPL", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
