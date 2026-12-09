@@ -30,7 +30,9 @@
     "max_leverage": 1.5,
     "trend_filter": true,
     "band": 0.1,
-    "repair": 0.25
+    "repair": 0.25,
+    "stop_loss": 0.0,
+    "stop_lookback": 63
   },
   "crypto": {
     "enabled": true,
@@ -61,5 +63,8 @@
     "since": "2026-12-02T00:00:00+00:00",
     "stop_loss": 0.08,
     "take_profit": 0.16
+  },
+  "learn": {
+    "auto": false
   }
 }

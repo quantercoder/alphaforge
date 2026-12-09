@@ -56,6 +56,39 @@
  },
  {
   "section": "stocks",
+  "path": "index.stop_loss",
+  "label": "Stop-loss (0 = off)",
+  "kind": "pct",
+  "min": 0.0,
+  "max": 0.3,
+  "step": 0.01,
+  "help": "Hold cash while SPY is this far below its recent high; buys back once it recovers to within this distance.",
+  "default": null
+ },
+ {
+  "section": "stocks",
+  "path": "index.stop_lookback",
+  "label": "Stop-loss: recent high over (days)",
+  "kind": "int",
+  "min": 5,
+  "max": 252,
+  "step": 1,
+  "help": "The window for the recent high.",
+  "default": null
+ },
+ {
+  "section": "stocks",
+  "path": "learn.auto",
+  "label": "Learner may change these settings",
+  "kind": "bool",
+  "min": null,
+  "max": null,
+  "step": null,
+  "help": "Off: the learner only recommends. On: it switches the SPY settings itself when one wins clearly for 20 days in a row.",
+  "default": null
+ },
+ {
+  "section": "stocks",
   "path": "strategy.target_vol",
   "label": "Momentum strategy: target volatility",
   "kind": "pct",

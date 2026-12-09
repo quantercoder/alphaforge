@@ -396,6 +396,7 @@ SIM = '''<!doctype html>
 <main class="lab sim">
   <section class="p" id="scn"><h2><span>Scenario: bend the prices</span><small>after today's close</small></h2><div class="body" id="scnb"></div></section>
   <section class="p" id="shd"><h2><span>Shadow models</span><small>tracked beside the main ones, no trading</small></h2><div class="body" id="shdb"></div></section>
+  <section class="p" id="lrn"><h2><span>Learner: which SPY settings work lately</span><small>rescored after every close</small></h2><div class="body" id="lrnb"></div></section>
   <div id="models"></div>
 </main>
 <p class="foot">A simulation, not a forecast: it shows how the rules react to prices you choose, using daily closes (live stops are checked hourly; no slippage beyond the fixed costs; the AI desks assume every flagged buy is approved).

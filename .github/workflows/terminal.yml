@@ -60,6 +60,7 @@ jobs:
         run: |
           if [ "${{ github.event.schedule }}" = "15 21 * * 1,2,3,4,5" ] || [ "${{ inputs.trade }}" = "true" ] || [ -n "$ALPHAFORGE_APPROVE" ] || [ -n "$ALPHAFORGE_FORCE" ]; then
             python -m alphaforge.live
+            python -m alphaforge.learn || echo "::warning::the learner failed; trading is unaffected"
           else
             python -m alphaforge.live --quotes-only
           fi
@@ -68,7 +69,7 @@ jobs:
         run: |
           git config user.name "alphaforge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A state 2>/dev/null || true
+          git add -A state live.json 2>/dev/null || true   # live.json: a learner switch (auto mode)
           if ! git diff --cached --quiet; then
             git commit -m "state: $(date -u +%F)"
             for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

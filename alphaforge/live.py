@@ -248,15 +248,30 @@ def navs(broker, lc, meta, px_all, start=False):
 
 # ---------------------------------------------------------------- one sleeve, one day
 
-def index_target(spy, ix):
-    """Option A / R2 of test 8: weight in the index = min(max_leverage, target_vol / GARCH vol); with the trend
-    filter, half of that (at most 1.0) while the index is below its 200-day average."""
+def index_weights(spy, ix):
+    """Option A / R2 of test 8, as a daily series: weight in the index = min(max_leverage, target_vol / GARCH vol);
+    with the trend filter, half of that (at most 1.0) while the index is below its 200-day average. With a stop-loss,
+    nothing while the index closes more than stop_loss below its highest close of the last stop_lookback days
+    (it buys back by itself once the index is within stop_loss of that high again)."""
     from .models import garch_filtered_vol
-    vol = garch_filtered_vol(np.log(spy).diff()).dropna()
-    w = min(ix["max_leverage"], ix["target_vol"] / float(vol.iloc[-1]))
-    if ix.get("trend_filter", True) and spy.iloc[-1] < spy.rolling(200).mean().iloc[-1]:
-        w = min(w / 2, 1.0)
-    return w, float(vol.iloc[-1])
+    vol = garch_filtered_vol(np.log(spy).diff()).reindex(spy.index)
+    w = (ix["target_vol"] / vol).clip(upper=ix["max_leverage"])
+    if ix.get("trend_filter", True):
+        w = w.where(~(spy < spy.rolling(200).mean()), (w / 2).clip(upper=1.0))
+    if ix.get("stop_loss"):
+        w = w.where(~stopped(spy, ix), 0.0)
+    return w, vol
+
+
+def stopped(spy, ix):
+    """True on days the index sits more than stop_loss below its stop_lookback-day high close."""
+    high = spy.rolling(int(ix.get("stop_lookback", 63)), min_periods=1).max()
+    return spy < high * (1 - ix["stop_loss"])
+
+
+def index_target(spy, ix):
+    w, vol = index_weights(spy, ix)
+    return float(w.iloc[-1]), float(vol.dropna().iloc[-1])
 
 
 def index_step(sc, prices, broker, m, nav, positions, px, prefix, forced=False):
@@ -270,6 +285,8 @@ def index_step(sc, prices, broker, m, nav, positions, px, prefix, forced=False):
     held = positions.get(sym, {}).get("qty", 0.0) * float(px[sym]) / nav if nav else 0.0
     others = [s for s in positions if s != sym]
     events = [f"index target {target:.2f}x (GARCH vol {vol:.1%}), holding {held:.2f}x"]
+    if ix.get("stop_loss") and bool(stopped(prices[sym].dropna(), ix).iloc[-1]):
+        events.append(f"stop-loss: {sym} is more than {ix['stop_loss']:.0%} below its {int(ix.get('stop_lookback', 63))}-day high, holding cash")
     retarget = forced or last is None or abs(target - last) > ix["band"]  # forced: Rebalance now on the Control page
     new = target if retarget else last
     if retarget or others or abs(held - new) > ix["repair"]:

@@ -18,8 +18,8 @@ const RAW = "https://raw.githubusercontent.com/quantercoder/alphaforge/main/";
 
 const MODELS = {
   index: { name: "Stocks: SPY volatility target", data: "spy", ann: 252, bench: "SPY",
-    paths: ["index.target_vol", "index.max_leverage", "index.trend_filter", "index.band", "max_drawdown_halt"],
-    how: "Holds SPY at target volatility ÷ GARCH volatility (capped at max leverage), halved below the 200-day average; trades only when the target moves more than the band." },
+    paths: ["index.target_vol", "index.max_leverage", "index.trend_filter", "index.band", "index.stop_loss", "index.stop_lookback", "max_drawdown_halt"],
+    how: "Holds SPY at target volatility ÷ GARCH volatility (capped at max leverage), halved below the 200-day average, cash while SPY is more than the stop-loss below its recent high; trades only when the target moves more than the band." },
   crypto: { name: "Crypto trend sleeve", data: "crypto", ann: 365, bench: "BTC/USD",
     paths: ["crypto.strategy.target_vol", "crypto.strategy.max_weight", "crypto.rebalance_days", "crypto.max_drawdown_halt"],
     how: "Every rebalance: coins up over 20, 60 and 120 days, sized by inverse volatility, scaled to the target volatility; coins in a downtrend go to cash." },
@@ -50,7 +50,7 @@ let shocks = PRESETS.crash.map((x) => ({ ...x })), noise = 25, years = 3;  // re
 
 const getp = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
 const key = (p) => p.split(".").pop();
-function current(model) { const o = {}; for (const p of MODELS[model].paths) o[p] = getp(S.config, p); return o; }
+function current(model) { const o = {}; for (const p of MODELS[model].paths) o[p] = getp(S.config, p) ?? field(p).default; return o; }
 const params = (vals) => Object.fromEntries(Object.entries(vals).map(([p, v]) => [key(p), v]));
 const field = (p) => SCHEMA.find((f) => f.path === p) || { path: p, label: key(p), kind: "num", min: 0, max: 1e9, step: 0.01 };
 
@@ -135,9 +135,15 @@ function simIndex(D, P, s0) {
       let tg = Math.min(P.max_leverage, P.target_vol / v[t]);
       const below = t >= 199 && c[t] < (pre[t + 1] - pre[t - 199]) / 200;
       if (P.trend_filter && below) tg = Math.min(tg / 2, 1);
+      let stop = false;
+      if (P.stop_loss > 0) { // same rule as live.index_weights: cash while SPY is stop_loss below its stop_lookback-day high
+        let hi = 0;
+        for (let k = Math.max(0, t - (P.stop_lookback || 63) + 1); k <= t; k++) hi = Math.max(hi, c[k]);
+        if (c[t] < hi * (1 - P.stop_loss)) { stop = true; tg = 0; }
+      }
       const re = last === null || Math.abs(tg - last) > P.band, nw = re ? tg : last;
       if (re || Math.abs(w - nw) > 0.25) {
-        if (Math.abs(nw - w) > 0.01) ev.push([t, `${nw < w ? "cut" : "raised"} SPY to ${nw.toFixed(2)}x (GARCH vol ${pct(v[t], 0, false)}${P.trend_filter && below ? ", below its 200-day average: halved" : ""})`]);
+        if (Math.abs(nw - w) > 0.01) ev.push([t, `${nw < w ? "cut" : "raised"} SPY to ${nw.toFixed(2)}x (${stop ? `stop-loss: ${pct(P.stop_loss, 0, false)} below its ${P.stop_lookback || 63}-day high` : `GARCH vol ${pct(v[t], 0, false)}${P.trend_filter && below ? ", below its 200-day average: halved" : ""}`})`]);
         nav -= Math.abs(nw - w) * nav * 0.0007; w = nw; last = nw;
       }
     }
@@ -467,6 +473,18 @@ function renderShadows() {
     + note("Both are simulated from the shadow's start on real closes (no scenario), with the same code as the cards below. Promote one with <b>Use as main model</b> on its card after loading its settings, or remove it on the Control page.");
 }
 
+function renderLearner(L) {
+  if (!L || !L.table) { $("lrnb").innerHTML = note("The learner's first scores appear after the next trading run."); return; }
+  const live = L.table.find((r) => r.live), top = L.table.filter((r) => !r.live).slice(0, 8);
+  const row = (r) => `<tr><td class="s l">${r.live ? "<b>" + esc(r.name) + "</b>" : esc(r.name)}</td><td class="${cls(r.score)}">${r.score.toFixed(2)}</td>
+    <td class="${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="dn">${pct(r.maxdd_6m)}</td><td>${r.weight_now.toFixed(2)}x</td></tr>`;
+  const sw = (L.switches || []).slice(-1)[0];
+  $("lrnb").innerHTML = `<p class="view">Leader: <b>${esc(L.leader)}</b>. It switches only after winning by ${L.margin} for ${L.patience} trading days in a row: now <b>${L.streak}/${L.patience}</b>.
+    Auto-switch is <b>${L.auto ? "on" : "off (recommends only; turn it on on the Control page)"}</b>.${sw ? ` Last switch ${esc(sw.date)}.` : ""}</p>`
+    + table(["Settings", "Score", "6 months", "Worst fall", "SPY now"], top.concat(live ? [live] : []).map(row))
+    + note(`Score: Sharpe ratio of each setting on SPY's real prices, with recent days counting more (weight halves every ${L.half_life} trading days). As of ${esc(L.asof)}. Scores this close together are mostly noise, which is why it waits for a clear, lasting lead.`);
+}
+
 // ---------------------------------------------------------------- start
 
 async function getJSON(urls) {
@@ -475,7 +493,9 @@ async function getJSON(urls) {
 }
 
 async function init() {
-  [S, SCHEMA, LIVE] = await Promise.all([getJSON(["sim.json"]), getJSON(["controls.json"]), getJSON([RAW + "live.json"])]);
+  let L;
+  [S, SCHEMA, LIVE, L] = await Promise.all([getJSON(["sim.json"]), getJSON(["controls.json"]), getJSON([RAW + "live.json"]), getJSON([RAW + "state/learn.json"])]);
+  renderLearner(L);
   if (!S) { $("scnb").innerHTML = note("sim.json isn't published yet: it is built by the next terminal run."); return; }
   SCHEMA = SCHEMA || [];
   $("built").textContent = S.asof.replace("T", " ").slice(0, 16) + " UTC";

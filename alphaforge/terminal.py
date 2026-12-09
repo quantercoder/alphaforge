@@ -591,7 +591,7 @@ def index_desk(ix, sc, m, spy, bookp, pos, nav, risk, desk, strat):
 
 def index_tracking(state_dir, ix, m, spy, rf):
     """Paper sleeve against option A's own backtest (test 8, R2) from the day the sleeve switched to it."""
-    from . import models, test8
+    from . import test8
     start = m.get("index_start")
     nav, r = _paper_navs(state_dir, "equity")
     if not start or not len(nav):
@@ -600,9 +600,8 @@ def index_tracking(state_dir, ix, m, spy, rf):
     nav = nav[nav.index >= start]
     if len(nav) < 1:
         return None
-    garch = models.garch_filtered_vol(np.log(spy).diff())
-    full = (ix["target_vol"] / garch).clip(upper=ix["max_leverage"])
-    target = full.where(spy >= spy.rolling(200).mean(), (full / 2).clip(upper=1.0)) if ix.get("trend_filter") else full
+    from .live import index_weights
+    target, _ = index_weights(spy, ix)
     sr, _ = test8.simulate(test8.banded(target, ix["band"]), spy.pct_change().fillna(0), rf.reindex(spy.index).fillna(0))
     s = (1 + sr.loc[start:]).cumprod().reindex(nav.index).ffill().fillna(1.0)
     rp, rs = r.reindex(nav.index[1:]), s.pct_change().iloc[1:]
@@ -686,7 +685,9 @@ def equity_page(raw, prices, bench, lc, broker, state_dir, meta, nv, account, no
     tracking = tracking_block(state_dir, "equity", prices, strat, bench, rf, 252)
     if ix:
         rule = (f"{ix['symbol']} risk-targeted: {ix['target_vol']:.0%} volatility, up to {ix['max_leverage']:g}x"
-                + (", halved below its 200-day average" if ix.get("trend_filter") else "") + ", checked daily")
+                + (", halved below its 200-day average" if ix.get("trend_filter") else "")
+                + (f", cash when {ix['stop_loss']:.0%} below its {int(ix.get('stop_lookback', 63))}-day high" if ix.get("stop_loss") else "")
+                + ", checked daily")
         desk.update(index_desk(ix, sc_eq, m, bench, bookp, pos, nav, risk, desk, strat))
         tracking = index_tracking(state_dir, ix, m, bench, rf)
     return {
