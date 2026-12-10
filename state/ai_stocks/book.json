@@ -34,7 +34,7 @@
    "thesis": "META is +6.1% vs its 20-day and +0.5% vs its 50-day average, +4.9% over 30 days, RSI 58. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (658.6)",
    "approved_by": null,
-   "stop_order": "4d25742f-f985-4f84-8c17-6a400e1f1c31"
+   "stop_order": "ac48dbfe-b5c1-40f7-b662-5c76fe606818"
   }
  },
  "pending": [],
@@ -51,11 +51,11 @@
   "nav_open": 10008.755
  },
  "note": null,
- "nav": 9981.66,
- "exposure": 2881.63,
- "drawdown": -0.004729738824888807,
+ "nav": 9967.765,
+ "exposure": 2182.345,
+ "drawdown": -0.006115207802897316,
  "halted": false,
- "last_run": "2026-12-10T15:07:35+00:00",
+ "last_run": "2026-12-10T16:07:46+00:00",
  "vol": {
   "XOM": 0.26608840910549003,
   "GOOGL": 0.5456299801545555,
