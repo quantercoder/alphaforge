@@ -1,17 +1,5 @@
 {
  "positions": {
-  "HD": {
-   "entry": 357.51,
-   "opened": "2026-12-04T19:42:08+00:00",
-   "stop": 328.9092,
-   "target": 414.7116,
-   "notional": 875.0,
-   "confidence": 0.7,
-   "thesis": "HD is +2.8% vs its 20-day and +10.8% vs its 50-day average, +9.8% over 30 days, RSI 65. Price trend is up on every horizon checked, without an overbought reading.",
-   "invalidation": "a close below the 50-day average (322.8)",
-   "approved_by": null,
-   "stop_order": "7cb01a7e-77b2-4705-b089-0d2afe1f5911"
-  },
   "V": {
    "entry": 431.15,
    "opened": "2026-12-04T19:42:08+00:00",
@@ -46,7 +34,7 @@
    "thesis": "META is +6.1% vs its 20-day and +0.5% vs its 50-day average, +4.9% over 30 days, RSI 58. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (658.6)",
    "approved_by": null,
-   "stop_order": "874b8992-1173-4f07-9531-92699f0321a8"
+   "stop_order": "4d25742f-f985-4f84-8c17-6a400e1f1c31"
   }
  },
  "pending": [],
@@ -63,33 +51,33 @@
   "nav_open": 10008.755
  },
  "note": null,
- "nav": 10013.634999999998,
- "exposure": 2913.605,
- "drawdown": -0.0015415149622173274,
+ "nav": 9981.66,
+ "exposure": 2881.63,
+ "drawdown": -0.004729738824888807,
  "halted": false,
- "last_run": "2026-12-10T14:07:45+00:00",
+ "last_run": "2026-12-10T15:07:35+00:00",
  "vol": {
-  "MSFT": 0.38074887448454836,
-  "NFLX": 0.30491032894961073,
-  "NVDA": 1.1596572153954348,
-  "COST": 0.20841877736027872,
-  "HD": 0.31223995729148496,
-  "MA": 0.2636441654319878,
-  "META": 0.44138386399926494,
-  "GOOGL": 0.5479928327249602,
-  "AMD": 1.2000918176098452,
-  "AMZN": 0.4089807573718456,
-  "JPM": 0.27528644805824654,
-  "LLY": 0.33149640735370495,
-  "ORCL": 0.8600752381818126,
-  "TSLA": 0.69728921153538,
-  "UNH": 0.4304399372906615,
-  "AAPL": 0.24942715392191758,
-  "AVGO": 0.7624013868569635,
-  "V": 0.25524010916664186,
-  "WMT": 0.24140111207128173,
-  "XOM": 0.2699698027424805
+  "XOM": 0.26608840910549003,
+  "GOOGL": 0.5456299801545555,
+  "MSFT": 0.3853601857526628,
+  "ORCL": 0.7955330382635394,
+  "AAPL": 0.24895322671745626,
+  "AMD": 1.195545146536862,
+  "NVDA": 1.1585313122743663,
+  "AVGO": 0.7815502132122695,
+  "COST": 0.20628312397640164,
+  "HD": 0.3203848022077598,
+  "LLY": 0.3351597965742442,
+  "NFLX": 0.3080957222294358,
+  "TSLA": 0.7090437667158125,
+  "UNH": 0.43354997031844467,
+  "V": 0.2604159630604095,
+  "AMZN": 0.4096480339263728,
+  "JPM": 0.27213246273331665,
+  "MA": 0.26849627323827163,
+  "META": 0.4427522748006208,
+  "WMT": 0.24390980453039898
  },
- "last_analysis": "2026-12-09T16:07:42+00:00",
- "market_view": "6 of 20 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
+ "last_analysis": "2026-12-10T15:07:34+00:00",
+ "market_view": "3 of 20 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
 }
