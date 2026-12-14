@@ -63,11 +63,11 @@
   "nav_open": 9987.829999999998
  },
  "note": "market closed: the stock analysis runs in US market hours",
- "nav": 9987.829999999998,
- "exposure": 2899.2200000000003,
- "drawdown": -0.004114528778518811,
+ "nav": 9983.419999999998,
+ "exposure": 2894.81,
+ "drawdown": -0.004554249411337641,
  "halted": false,
- "last_run": "2026-12-14T13:07:43+00:00",
+ "last_run": "2026-12-14T14:07:46+00:00",
  "vol": {
   "TSLA": 0.7052111342377,
   "XOM": 0.2986072535096649,
