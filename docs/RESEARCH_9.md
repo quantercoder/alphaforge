@@ -6,9 +6,9 @@ Generated 2026-12-16 by `python -m alphaforge.multiasset`. Rules committed befor
 
 | Strategy | CAGR | Vol | Sharpe | Max DD | Worst year | Global financial crisis | 2011 euro crisis | Q4 2018 selloff | COVID crash | 2022 rates shock |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Trend following (TSMOM, candidate) | 5.1% | 7.2% | 0.49 | -14.8% | -8.1% | +10.4% | +2.8% | -10.7% | -1.3% | -0.5% |
+| Trend following (TSMOM, candidate) | 5.2% | 7.2% | 0.49 | -14.8% | -8.1% | +10.4% | +2.8% | -10.7% | -1.3% | -0.5% |
 | Risk parity | 5.5% | 9.3% | 0.43 | -32.1% | -14.2% | -24.0% | -4.0% | -8.3% | -17.3% | -12.3% |
-| Dual momentum | 8.2% | 15.8% | 0.46 | -33.7% | -16.6% | -0.9% | -14.9% | -18.9% | -33.4% | -16.6% |
+| Dual momentum | 8.1% | 15.8% | 0.46 | -33.7% | -16.6% | -0.9% | -14.9% | -18.9% | -33.4% | -16.6% |
 | 60/40 (SPY / IEF) | 7.8% | 10.7% | 0.59 | -32.2% | -17.7% | -31.9% | -4.6% | -10.3% | -18.4% | -16.6% |
 | Permanent portfolio | 6.9% | 7.5% | 0.69 | -18.7% | -13.8% | -3.9% | +5.8% | -1.9% | -5.8% | -13.8% |
 | Equal weight, all ETFs | 5.9% | 9.0% | 0.49 | -27.7% | -10.9% | -19.9% | -4.2% | -5.5% | -15.9% | -10.8% |
