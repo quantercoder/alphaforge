@@ -256,6 +256,45 @@ def test_broker_stops_rest_at_the_broker(env, monkeypatch):
     assert broker.open_orders() == [] and ai_agent.ledger(broker, lc)["qty"] == {}
 
 
+class SlowBroker(StopBroker):
+    """Like Alpaca: a market buy stays open for a moment, and only filled orders show in fills() and positions()."""
+    open_buy, polls = None, 0
+
+    def submit(self, symbol, qty, price, client_id=None):
+        if qty < 0:
+            return super().submit(symbol, qty, price, client_id)
+        self.open_buy, self.polls = (symbol, qty, price, client_id), 3
+        return {"symbol": symbol, "qty": qty, "price": price, "client_id": client_id, "status": "new"}
+
+    def orders(self, limit=200):
+        if self.open_buy:
+            self.polls -= 1
+            if self.polls <= 0:
+                super().submit(*self.open_buy)
+                self.open_buy = None
+        return [{"symbol": self.open_buy[0], "qty": self.open_buy[1], "client_id": self.open_buy[3], "status": "new"}] if self.open_buy else []
+
+
+def test_new_buy_gets_its_stop_in_the_same_run(env, monkeypatch):
+    lc, _, px, state = env
+    import os
+    monkeypatch.setattr(ai_agent.time, "sleep", lambda s: None)
+    broker = SlowBroker(os.path.join(state, "b.json"), 100_000, slippage_bps=0, commission_bps=0)
+    lc["ai"]["broker_stops"] = True
+    _, alerts = ai_agent.Desk(lc, broker, state).run(analyze=True, client=fake_client([idea("BTC/USD")]))
+    assert [o["symbol"] for o in broker.open_orders()] == ["BTC/USD"] and not alerts
+
+
+@pytest.mark.parametrize("days", [0, 5])
+def test_exit_cooldown(env, days):
+    lc, broker, px, state = env
+    lc["ai"]["exit_cooldown_days"] = days
+    ai_agent.Desk(lc, broker, state).run(analyze=True, client=fake_client([idea("BTC/USD")]))
+    d = ai_agent.Desk(lc, broker, state)
+    d.run(analyze=True, client=fake_client([idea("BTC/USD", "exit")]))
+    assert ("BTC/USD" in d.book["cooldown"]) is bool(days)
+
+
 def test_desk_sell_cancels_its_stop_first(env, monkeypatch):
     lc, _, px, state = env
     import os

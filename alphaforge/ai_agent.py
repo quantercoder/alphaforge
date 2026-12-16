@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import time
 import traceback
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -45,6 +46,7 @@ AI_DEFAULTS = {
     "daily_loss_limit": 0.03,      # pot down 3% on the UTC day: no new buys until tomorrow
     "max_drawdown_halt": 0.25,     # pot 25% below its peak: sell everything and halt (state/KILL_AI)
     "cooldown_days": 3,            # no re-entry in a coin for 3 days after a stop-loss
+    "exit_cooldown_days": 0,       # the same after the analyst's exit ("trend broke"); 0 = may rebuy the next day
     "broker_stops": False,         # stocks only (see AI_STOCK_DEFAULTS); a resting crypto stop blocks the trend sleeve's buys
     "min_order": 25,
     "fee": 0.0025,                 # Alpaca takes crypto fees in coin; the pot's quantity is net of it
@@ -355,13 +357,13 @@ def check_buy(ac, s, idea, st):
         return "reject", 0.0, [f"already {st['n_held']} positions (max {ac['max_positions']})"]
     cd = st["cooldown"].get(s)
     if cd and cd > _iso()[:10]:
-        return "reject", 0.0, [f"cooling down after a stop-loss until {cd}"]
+        return "reject", 0.0, [f"cooling down after a sale until {cd}"]
     notional = size_buy(ac, st["nav"], st["cash"], st["exposure"], conf)
     if notional < ac["min_order"]:
         return "reject", 0.0, ["no room: exposure limit or cash"]
     flags = []
     if idea.get("risk_level") == "high":
-        flags.append("Claude rates it high risk")
+        flags.append("the analyst rates it high risk")
     v = st["vol"].get(s)
     if v is not None and v > ac["approve_vol"]:
         flags.append(f"30-day volatility {v:.0%} above {ac['approve_vol']:.0%}")
@@ -431,6 +433,18 @@ class Desk:
         except Exception:
             return set()
 
+    def await_fills(self, tries=15):
+        """Give this run's market buys a few seconds to fill: the ledger counts closed orders only, so a buy still
+        open when sync_stops runs would go without its stop until the next hourly run."""
+        if not hasattr(self.broker, "submit_stop") or not self.ac.get("broker_stops", True):
+            return
+        for _ in range(tries):
+            waiting = self.open_buys()
+            if not waiting:
+                return
+            time.sleep(1)
+        self.alerts.append(f"{self.kind}: buy not filled yet, no stop until the next run: {', '.join(sorted(waiting))}")
+
     def stops(self):
         """This desk's resting stop orders at the broker, by symbol ({} when the broker has none)."""
         if not hasattr(self.broker, "submit_stop") or not self.ac.get("broker_stops", True):
@@ -483,8 +497,9 @@ class Desk:
         self.decide(s, "sell", "executed" if ok else "failed", why, price=px, pnl=pnl)
         if ok:
             self.book["positions"].pop(s, None)
-            if tag == "sl":
-                self.book["cooldown"][s] = (_now() + timedelta(days=self.ac["cooldown_days"])).date().isoformat()
+            days = {"sl": self.ac["cooldown_days"], "cx": self.ac["exit_cooldown_days"]}.get(tag, 0)
+            if days:
+                self.book["cooldown"][s] = (_now() + timedelta(days=days)).date().isoformat()
         return ok
 
     def buy(self, s, notional, px, idea, approved_by=None):
@@ -594,6 +609,8 @@ class Desk:
                 self.book["note"] = "Claude analysis skipped: the ANTHROPIC_API_KEY secret is not set"
             else:
                 self.analyze(px, L, nav, exposure, blocked, client)
+        if not closed:
+            self.await_fills()
         L, exposure, nav = self.state(px)
         self.sync_stops(L, px)
         self.book.update({"nav": nav, "exposure": exposure, "drawdown": dd, "halted": halted, "last_run": _iso()})
@@ -634,7 +651,8 @@ class Desk:
             s = s if "/" in s or not self.crypto else f"{s}/USD"
             verdict, notional, why = "info", 0.0, []
             if idea["action"] == "exit" and s in self.book["positions"]:
-                verdict = "executed" if self.sell_all(s, L["qty"].get(s, 0.0), px[s], "cx", "Claude: exit") else "failed"
+                verdict = "executed" if self.sell_all(s, L["qty"].get(s, 0.0), px[s], "cx",
+                                                     "Claude: exit" if ac["analyst"] == "claude" else "trend broke (rules)") else "failed"
             elif idea["action"] == "buy":
                 v, notional, why = check_buy(ac, s, idea, st)
                 if v == "auto" and s in px and self.buy(s, notional, px[s], idea):
