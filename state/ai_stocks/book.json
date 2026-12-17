@@ -10,28 +10,28 @@
    "thesis": "META is +6.1% vs its 20-day and +0.5% vs its 50-day average, +4.9% over 30 days, RSI 58. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (658.6)",
    "approved_by": null,
-   "stop_order": "cf86dc7b-7690-4a5d-a924-c5e27f75fe52"
+   "stop_order": "36b757a5-0881-4968-92b2-dfee9d8fff2f"
   }
  },
  "pending": [
   {
-   "id": "AVGO-2026-12-16",
+   "id": "AVGO-2026-12-17",
    "symbol": "AVGO",
-   "notional": 807.66,
+   "notional": 810.77,
    "flags": [
-    "30-day volatility 78% above 60%"
+    "30-day volatility 79% above 60%"
    ],
    "idea": {
     "symbol": "AVGO",
     "action": "buy",
     "confidence": 0.65,
     "risk_level": "medium",
-    "thesis": "AVGO is +10.1% vs its 20-day and +8.3% vs its 50-day average, +8.9% over 30 days, RSI 61. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 78% a year; -13% from the 90-day high, +24% from the low; 7-day volume 0.91x the 30-day average.",
-    "invalidation": "a close below the 50-day average (333.9)",
+    "thesis": "AVGO is +15.7% vs its 20-day and +14.3% vs its 50-day average, +17.2% over 30 days, RSI 66. Price trend is up on every horizon checked, without an overbought reading.",
+    "reasoning": "30-day volatility 79% a year; -8% from the 90-day high, +31% from the low; 7-day volume 0.98x the 30-day average.",
+    "invalidation": "a close below the 50-day average (334)",
     "horizon_days": 30
    },
-   "created": "2026-12-16T15:07:45+00:00"
+   "created": "2026-12-17T15:07:47+00:00"
   }
  ],
  "cooldown": {
@@ -47,33 +47,33 @@
   "nav_open": 9948.919999999998
  },
  "note": null,
- "nav": 9948.919999999998,
- "exposure": 677.51,
- "drawdown": -0.007994240756518889,
+ "nav": 9978.694999999998,
+ "exposure": 707.285,
+ "drawdown": -0.00502537866078645,
  "halted": false,
- "last_run": "2026-12-17T14:07:36+00:00",
+ "last_run": "2026-12-17T15:07:48+00:00",
  "vol": {
-  "MA": 0.23877975504968635,
-  "NFLX": 0.33821307094828457,
-  "V": 0.25399516012585716,
-  "XOM": 0.27978735847134234,
-  "COST": 0.20627829435457942,
-  "JPM": 0.28291422749624345,
-  "MSFT": 0.3812980731687181,
-  "NVDA": 1.1667847641257278,
-  "TSLA": 0.7148915937336286,
-  "WMT": 0.20474249394369579,
-  "AAPL": 0.25719885001506015,
-  "HD": 0.29516323977444375,
-  "META": 0.4765028493967903,
-  "ORCL": 0.7837875556958646,
-  "AVGO": 0.78209220648118,
-  "GOOGL": 0.4146071722540665,
-  "LLY": 0.2774348340298602,
-  "UNH": 0.4370341148381467,
-  "AMD": 1.1667669519581323,
-  "AMZN": 0.392323586077221
+  "GOOGL": 0.42121398738657545,
+  "AAPL": 0.19912070300615806,
+  "AMZN": 0.35812597634871407,
+  "HD": 0.21907258354400708,
+  "JPM": 0.2562426043289413,
+  "LLY": 0.278306595919238,
+  "MA": 0.20701543663816468,
+  "ORCL": 0.8044660752981705,
+  "AVGO": 0.7940510538463882,
+  "META": 0.494515703388517,
+  "MSFT": 0.3346725932241387,
+  "NFLX": 0.30820945682200834,
+  "UNH": 0.4372383499124827,
+  "WMT": 0.17344046539973598,
+  "XOM": 0.26051622885408676,
+  "NVDA": 1.2072015522156898,
+  "AMD": 1.2032546694651594,
+  "COST": 0.18844064947022274,
+  "TSLA": 0.7198735254875521,
+  "V": 0.2265425116312931
  },
- "last_analysis": "2026-12-16T15:07:45+00:00",
+ "last_analysis": "2026-12-17T15:07:47+00:00",
  "market_view": "2 of 20 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
 }
