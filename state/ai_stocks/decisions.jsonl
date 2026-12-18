@@ -26,3 +26,9 @@
 {"time": "2026-12-16T15:07:45+00:00", "symbol": "AVGO", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 78% above 60%", "id": "AVGO-2026-12-16", "notional": 807.66, "confidence": 0.65}
 {"time": "2026-12-17T15:07:46+00:00", "symbol": "AVGO", "action": "buy", "status": "expired", "reason": "not approved within 24h", "id": "AVGO-2026-12-16"}
 {"time": "2026-12-17T15:07:47+00:00", "symbol": "AVGO", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 79% above 60%", "id": "AVGO-2026-12-17", "notional": 810.77, "confidence": 0.65}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "AMZN", "action": "buy", "status": "executed", "reason": "risk engine: within limits", "price": 262.13, "notional": 811.11, "confidence": 0.65}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "AVGO", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 74% above 60%", "id": "AVGO-2026-12-18", "notional": 873.5, "confidence": 0.7}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "ORCL", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 78% above 60%", "id": "ORCL-2026-12-18", "notional": 873.5, "confidence": 0.7}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "TSLA", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 64% above 60%", "id": "TSLA-2026-12-18", "notional": 873.5, "confidence": 0.7}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "AMD", "action": "buy", "status": "awaiting approval", "reason": "the analyst rates it high risk; 30-day volatility 111% above 60%", "id": "AMD-2026-12-18", "notional": 873.5, "confidence": 0.7}
+{"time": "2026-12-18T15:07:42+00:00", "symbol": "V", "action": "buy", "status": "executed", "reason": "risk engine: within limits", "price": 429.19, "notional": 873.5, "confidence": 0.7}
