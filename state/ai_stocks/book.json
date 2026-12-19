@@ -37,85 +37,7 @@
    "stop_order": "42f3e792-f881-4faa-b06c-6521a3539ca3"
   }
  },
- "pending": [
-  {
-   "id": "AVGO-2026-12-18",
-   "symbol": "AVGO",
-   "notional": 873.5,
-   "flags": [
-    "30-day volatility 74% above 60%"
-   ],
-   "idea": {
-    "symbol": "AVGO",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "medium",
-    "thesis": "AVGO is +15.7% vs its 20-day and +14.8% vs its 50-day average, +31.8% over 30 days, RSI 65. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 74% a year; -8% from the 90-day high, +32% from the low; 7-day volume 1.12x the 30-day average.",
-    "invalidation": "a close below the 50-day average (334.6)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-18T15:07:42+00:00"
-  },
-  {
-   "id": "ORCL-2026-12-18",
-   "symbol": "ORCL",
-   "notional": 873.5,
-   "flags": [
-    "30-day volatility 78% above 60%"
-   ],
-   "idea": {
-    "symbol": "ORCL",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "medium",
-    "thesis": "ORCL is +12.8% vs its 20-day and +0.6% vs its 50-day average, +3.4% over 30 days, RSI 58. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 78% a year; -26% from the 90-day high, +26% from the low; 7-day volume 1.23x the 30-day average.",
-    "invalidation": "a close below the 50-day average (118.3)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-18T15:07:42+00:00"
-  },
-  {
-   "id": "TSLA-2026-12-18",
-   "symbol": "TSLA",
-   "notional": 873.5,
-   "flags": [
-    "30-day volatility 64% above 60%"
-   ],
-   "idea": {
-    "symbol": "TSLA",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "medium",
-    "thesis": "TSLA is +1.4% vs its 20-day and +1.4% vs its 50-day average, +12.6% over 30 days, RSI 53. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 64% a year; -9% from the 90-day high, +15% from the low; 7-day volume 0.85x the 30-day average.",
-    "invalidation": "a close below the 50-day average (381.5)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-18T15:07:42+00:00"
-  },
-  {
-   "id": "AMD-2026-12-18",
-   "symbol": "AMD",
-   "notional": 873.5,
-   "flags": [
-    "the analyst rates it high risk",
-    "30-day volatility 111% above 60%"
-   ],
-   "idea": {
-    "symbol": "AMD",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "high",
-    "thesis": "AMD is +12.6% vs its 20-day and +0.4% vs its 50-day average, +22.8% over 30 days, RSI 55. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 111% a year; -24% from the 90-day high, +23% from the low; 7-day volume 0.61x the 30-day average.",
-    "invalidation": "a close below the 50-day average (493.6)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-18T15:07:42+00:00"
-  }
- ],
+ "pending": [],
  "cooldown": {
   "TSLA": "2026-12-10"
  },
@@ -133,7 +55,7 @@
  "exposure": 2362.8,
  "drawdown": -0.004001856598227271,
  "halted": false,
- "last_run": "2026-12-19T15:07:34+00:00",
+ "last_run": "2026-12-19T16:07:45+00:00",
  "vol": {
   "AMZN": 0.3576236790739651,
   "HD": 0.21636585704439368,
