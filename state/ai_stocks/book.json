@@ -51,11 +51,11 @@
   "nav_open": 9988.96
  },
  "note": "market closed: the stock analysis runs in US market hours",
- "nav": 9997.899999999998,
- "exposure": 2371.74,
- "drawdown": -0.0031104501453022015,
+ "nav": 10016.499999999998,
+ "exposure": 2390.34,
+ "drawdown": -0.0012558461157262668,
  "halted": false,
- "last_run": "2026-12-21T13:08:05+00:00",
+ "last_run": "2026-12-21T14:07:44+00:00",
  "vol": {
   "AMZN": 0.3576236790739651,
   "HD": 0.21636585704439368,
