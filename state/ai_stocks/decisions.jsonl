@@ -36,3 +36,7 @@
 {"time": "2026-12-19T16:07:45+00:00", "symbol": "ORCL", "action": "buy", "status": "expired", "reason": "not approved within 24h", "id": "ORCL-2026-12-18"}
 {"time": "2026-12-19T16:07:45+00:00", "symbol": "TSLA", "action": "buy", "status": "expired", "reason": "not approved within 24h", "id": "TSLA-2026-12-18"}
 {"time": "2026-12-19T16:07:45+00:00", "symbol": "AMD", "action": "buy", "status": "expired", "reason": "not approved within 24h", "id": "AMD-2026-12-18"}
+{"time": "2026-12-21T15:07:50+00:00", "symbol": "AVGO", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 74% above 60%", "id": "AVGO-2026-12-21", "notional": 877.15, "confidence": 0.7}
+{"time": "2026-12-21T15:07:50+00:00", "symbol": "ORCL", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 78% above 60%", "id": "ORCL-2026-12-21", "notional": 877.15, "confidence": 0.7}
+{"time": "2026-12-21T15:07:50+00:00", "symbol": "TSLA", "action": "buy", "status": "awaiting approval", "reason": "30-day volatility 64% above 60%", "id": "TSLA-2026-12-21", "notional": 877.15, "confidence": 0.7}
+{"time": "2026-12-21T15:07:50+00:00", "symbol": "AMD", "action": "buy", "status": "awaiting approval", "reason": "the analyst rates it high risk; 30-day volatility 108% above 60%", "id": "AMD-2026-12-21", "notional": 877.15, "confidence": 0.7}
