@@ -47,7 +47,7 @@
  },
  "high_water": 10029.094999999998,
  "day": {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "nav_open": 9988.96
  },
  "note": "market closed: the stock analysis runs in US market hours",
@@ -55,7 +55,7 @@
  "exposure": 2362.8,
  "drawdown": -0.004001856598227271,
  "halted": false,
- "last_run": "2026-12-20T22:18:32+00:00",
+ "last_run": "2026-12-21T00:07:46+00:00",
  "vol": {
   "AMZN": 0.3576236790739651,
   "HD": 0.21636585704439368,
