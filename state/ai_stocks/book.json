@@ -49,27 +49,7 @@
    "stop_order": "e933dd39-f670-4244-99a3-228fb65f92dc"
   }
  },
- "pending": [
-  {
-   "id": "AVGO-2026-12-22",
-   "symbol": "AVGO",
-   "notional": 878.56,
-   "flags": [
-    "30-day volatility 72% above 60%"
-   ],
-   "idea": {
-    "symbol": "AVGO",
-    "action": "buy",
-    "confidence": 0.7,
-    "risk_level": "medium",
-    "thesis": "AVGO is +11.6% vs its 20-day and +13.1% vs its 50-day average, +19.0% over 30 days, RSI 61. Price trend is up on every horizon checked, without an overbought reading.",
-    "reasoning": "30-day volatility 72% a year; -5% from the 90-day high, +30% from the low; 7-day volume 1.03x the 30-day average.",
-    "invalidation": "a close below the 50-day average (335.5)",
-    "horizon_days": 30
-   },
-   "created": "2026-12-22T15:07:50+00:00"
-  }
- ],
+ "pending": [],
  "cooldown": {
   "TSLA": "2026-12-10"
  },
@@ -83,11 +63,11 @@
   "nav_open": 10056.359999999997
  },
  "note": null,
- "nav": 10062.689999999999,
- "exposure": 3104.08,
- "drawdown": 0.0,
+ "nav": 10049.589999999998,
+ "exposure": 3090.98,
+ "drawdown": -0.001301838772733821,
  "halted": false,
- "last_run": "2026-12-23T15:07:46+00:00",
+ "last_run": "2026-12-23T16:07:56+00:00",
  "vol": {
   "HD": 0.19559572238398687,
   "MSFT": 0.33678140994393385,
