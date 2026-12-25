@@ -53,3 +53,6 @@
 {"time": "2026-12-24T15:07:47+00:00", "symbol": "NFLX", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
 {"time": "2026-12-24T15:07:47+00:00", "symbol": "TSLA", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
 {"time": "2026-12-24T15:07:47+00:00", "symbol": "AVGO", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
+{"time": "2026-12-25T15:07:51+00:00", "symbol": "TSLA", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
+{"time": "2026-12-25T15:07:51+00:00", "symbol": "AVGO", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.7}
+{"time": "2026-12-25T15:07:51+00:00", "symbol": "NFLX", "action": "buy", "status": "rejected", "reason": "already 4 positions (max 4)", "confidence": 0.65}
