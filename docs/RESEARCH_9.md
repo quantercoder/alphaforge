@@ -1,6 +1,6 @@
 # Research report 9: multi-asset strategies
 
-Generated 2026-12-24 by `python -m alphaforge.multiasset`. Rules committed before the run: [PREREGISTRATION_9.md](PREREGISTRATION_9.md).
+Generated 2026-12-25 by `python -m alphaforge.multiasset`. Rules committed before the run: [PREREGISTRATION_9.md](PREREGISTRATION_9.md).
 
 16 ETFs, from 2005, monthly rebalancing, 3 bp per unit of turnover, cash at T-bills.
 
