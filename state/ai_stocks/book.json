@@ -22,7 +22,7 @@
    "thesis": "AMZN is +2.8% vs its 20-day and +2.2% vs its 50-day average, +0.6% over 30 days, RSI 55. Price trend is up on every horizon checked, without an overbought reading.",
    "invalidation": "a close below the 50-day average (256.5)",
    "approved_by": null,
-   "stop_order": "6ca6cc46-b5cb-430d-a0ac-073bea8dfd4b"
+   "stop_order": "1fdb45b0-e14c-43df-a16b-871c4491bdfe"
   },
   "V": {
    "entry": 429.19,
@@ -63,11 +63,11 @@
   "nav_open": 10097.589999999998
  },
  "note": null,
- "nav": 10089.914999999997,
- "exposure": 3131.3050000000003,
- "drawdown": -0.0009055298215874252,
+ "nav": 10090.109999999997,
+ "exposure": 3131.5,
+ "drawdown": -0.0008862210938443971,
  "halted": false,
- "last_run": "2026-12-28T18:07:49+00:00",
+ "last_run": "2026-12-28T18:56:39+00:00",
  "vol": {
   "HD": 0.19488600642909346,
   "JPM": 0.24328647994717859,
