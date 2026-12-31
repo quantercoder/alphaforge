@@ -1,6 +1,26 @@
 {
  "positions": {},
- "pending": [],
+ "pending": [
+  {
+   "id": "UNI-2026-12-31",
+   "symbol": "UNI/USD",
+   "notional": 812.5,
+   "flags": [
+    "the analyst rates it high risk"
+   ],
+   "idea": {
+    "symbol": "UNI/USD",
+    "action": "buy",
+    "confidence": 0.65,
+    "risk_level": "high",
+    "thesis": "UNI is +15.0% vs its 20-day and +10.3% vs its 50-day average, +3.5% over 30 days, RSI 64. Price trend is up on every horizon checked, without an overbought reading.",
+    "reasoning": "30-day volatility 94% a year; -45% from the 90-day high, +34% from the low; 7-day volume 0.39x the 30-day average.",
+    "invalidation": "a close below the 50-day average (4.511)",
+    "horizon_days": 30
+   },
+   "created": "2026-12-31T14:07:42+00:00"
+  }
+ ],
  "cooldown": {},
  "costs": {
   "usd": 0.0,
@@ -16,21 +36,21 @@
  "exposure": 0,
  "drawdown": 0.0,
  "halted": false,
- "last_run": "2026-12-31T13:07:51+00:00",
+ "last_run": "2026-12-31T14:07:43+00:00",
  "vol": {
-  "LTC/USD": 0.8086968921726799,
-  "AAVE/USD": 0.9200392179954431,
-  "ETH/USD": 0.7674195610579678,
-  "SOL/USD": 0.8114366220889038,
-  "UNI/USD": 0.903961371255698,
-  "XRP/USD": 0.7271988685803933,
-  "AVAX/USD": 0.6456837973360238,
-  "BCH/USD": 0.9257778530569065,
-  "BTC/USD": 0.879341125270782,
-  "DOGE/USD": 0.8798412077302449,
-  "DOT/USD": 0.8573526370902128,
-  "LINK/USD": 0.6830940984387693
+  "AVAX/USD": 0.6475320790165016,
+  "BTC/USD": 0.894345237197078,
+  "ETH/USD": 0.7798069108474943,
+  "UNI/USD": 0.943473887992807,
+  "XRP/USD": 0.7271688561247012,
+  "AAVE/USD": 0.9274463707723405,
+  "BCH/USD": 0.9290297157676874,
+  "DOGE/USD": 0.8859367973273328,
+  "DOT/USD": 0.8573866493917722,
+  "LINK/USD": 0.6865734028992738,
+  "LTC/USD": 0.8161283616792311,
+  "SOL/USD": 0.8247797032236883
  },
- "last_analysis": "2026-12-30T14:08:02+00:00",
- "market_view": "0 of 12 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
+ "last_analysis": "2026-12-31T14:07:42+00:00",
+ "market_view": "1 of 12 are in an uptrend (above their 20- and 50-day averages and up over 30 days)."
 }
