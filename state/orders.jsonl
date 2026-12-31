@@ -71,3 +71,4 @@
 {"date": "2026-12-04", "symbol": "SPY", "qty": -28.0, "price": 728.0800170898438, "fee": 0.0, "client_id": "af-equ-2026-12-04-ix-SPY-0", "status": "accepted", "id": "4a73492c-ca64-4413-971a-535ffbab494a", "sleeve": "equity"}
 {"date": "2026-12-23", "symbol": "SPY", "qty": 39.0, "price": 734.48, "fee": 0.0, "client_id": "af-equ-2026-12-23-ix-SPY-0", "status": "accepted", "id": "b07929a5-0a97-46de-b075-c3d1a5864265", "sleeve": "equity"}
 {"date": "2026-12-28", "symbol": "SPY", "qty": 10.0, "price": 738.5800170898438, "fee": 0.0, "client_id": "af-equ-2026-12-28-ix-SPY-0", "status": "accepted", "id": "1ba93aaa-8b2b-4272-83c4-c3675fb54038", "sleeve": "equity"}
+{"date": "2026-12-30", "symbol": "SPY", "qty": -38.0, "price": 729.58, "fee": 0.0, "client_id": "af-equ-2026-12-30-ix-SPY-0", "status": "accepted", "id": "360bad13-8fc9-4eec-93ba-06f474b4bf17", "sleeve": "equity"}
