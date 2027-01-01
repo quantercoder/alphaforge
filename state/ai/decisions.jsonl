@@ -1,1 +1,3 @@
 {"time": "2026-12-31T14:07:42+00:00", "symbol": "UNI/USD", "action": "buy", "status": "awaiting approval", "reason": "the analyst rates it high risk", "id": "UNI-2026-12-31", "notional": 812.5, "confidence": 0.65}
+{"time": "2027-01-01T14:07:33+00:00", "symbol": "UNI/USD", "action": "buy", "status": "awaiting approval", "reason": "the analyst rates it high risk", "id": "UNI-2027-01-01", "notional": 812.5, "confidence": 0.65}
+{"time": "2027-01-01T14:07:33+00:00", "symbol": "AAVE/USD", "action": "buy", "status": "awaiting approval", "reason": "the analyst rates it high risk", "id": "AAVE-2027-01-01", "notional": 875.0, "confidence": 0.7}
