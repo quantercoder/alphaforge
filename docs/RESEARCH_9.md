@@ -1,6 +1,6 @@
 # Research report 9: multi-asset strategies
 
-Generated 2026-12-31 by `python -m alphaforge.multiasset`. Rules committed before the run: [PREREGISTRATION_9.md](PREREGISTRATION_9.md).
+Generated 2027-01-01 by `python -m alphaforge.multiasset`. Rules committed before the run: [PREREGISTRATION_9.md](PREREGISTRATION_9.md).
 
 16 ETFs, from 2005, monthly rebalancing, 3 bp per unit of turnover, cash at T-bills.
 
@@ -23,7 +23,7 @@ Generated 2026-12-31 by `python -m alphaforge.multiasset`. Rules committed befor
 | 2. Crisis protection | **fail** | Global financial crisis +10.4%, 2011 euro crisis +2.8%, Q4 2018 selloff -10.7%, COVID crash -1.3%, 2022 rates shock -0.5% |
 | 3. Diversifying | pass | monthly correlation with SPY 0.36 |
 | 4. Better together | pass | 50/50: Sharpe 0.61 vs 0.53, max drawdown -28.9% vs -55.2% |
-| 5. Stable | pass | 2005–12 +0.74, 2013–19 +0.27, 2020–now +0.35 |
+| 5. Stable | pass | 2005–12 +0.74, 2013–19 +0.27, 2020–now +0.36 |
 
 ## Verdict
 
